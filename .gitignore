@@ -1,0 +1,29 @@
+# Secrets et données locales — jamais dans Git
+.env
+.env.*
+!.env.example
+db.sqlite3
+*.sqlite3
+media/
+# Fichiers clients (CSV d'import, exports) : jamais dans Git
+data/clients/
+*.clients.csv
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+staticfiles/
+
+# Front
+node_modules/
+frontend/dist/
+
+# Outils
+.taste-skill/
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/review/
+.impeccable/decision-*.json
+.impeccable/brief-*.md
+.claude/settings.local.json

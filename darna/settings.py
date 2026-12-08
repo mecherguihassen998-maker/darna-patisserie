@@ -1,0 +1,153 @@
+"""
+Darna Pâtisserie — configuration Django.
+
+Tous les secrets et tout ce qui change entre la machine locale et Render
+viennent de variables d'environnement (fichier .env en local, jamais commité).
+La liste complète est dans .env.example et docs/VARIABLES_ENV.md.
+"""
+
+from pathlib import Path
+
+import environ
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+env = environ.Env(
+    DEBUG=(bool, False),
+    ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
+    CSRF_TRUSTED_ORIGINS=(list, []),
+    SECURE_SSL=(bool, False),
+    DJANGO_VITE_DEV_MODE=(bool, False),
+)
+environ.Env.read_env(BASE_DIR / ".env")
+
+# --- Sécurité -----------------------------------------------------------------
+SECRET_KEY = env("SECRET_KEY")  # obligatoire : pas de valeur par défaut
+DEBUG = env("DEBUG")            # False par défaut : il faut l'activer explicitement en local
+ALLOWED_HOSTS = env("ALLOWED_HOSTS")
+CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
+
+if env("SECURE_SSL"):  # activé en production (Render, HTTPS)
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SESSION_COOKIE_HTTPONLY = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+
+# --- Applications -------------------------------------------------------------
+INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django_vite",
+    # Contextes métier (voir docs/ARCHITECTURE.md)
+    "apps.catalogue",
+    "apps.livraison",
+    "apps.commandes",
+    "apps.facturation",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "darna.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = "darna.wsgi.application"
+
+# --- Base de données ----------------------------------------------------------
+# Local : SQLite (aucune installation). Production : PostgreSQL externe persistant
+# (Neon), fourni par DATABASE_URL. Le test de concurrence T17 tourne sur PostgreSQL
+# quand TEST_POSTGRES_URL est défini.
+DATABASES = {
+    "default": env.db("DATABASE_URL", default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}"),
+}
+DATABASES["default"]["ATOMIC_REQUESTS"] = False
+DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# --- Authentification ---------------------------------------------------------
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 10}},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+# --- Langue, fuseau, monnaie ---------------------------------------------------
+LANGUAGE_CODE = "fr"
+TIME_ZONE = "Africa/Tunis"
+USE_I18N = True
+USE_TZ = True
+
+# --- Fichiers statiques (Vite + WhiteNoise) -----------------------------------
+STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR / "frontend" / "dist"]
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        if not DEBUG
+        else "django.contrib.staticfiles.storage.StaticFilesStorage"
+    },
+}
+DJANGO_VITE = {
+    "default": {
+        "dev_mode": env("DJANGO_VITE_DEV_MODE"),
+        "dev_server_port": 5173,
+        "manifest_path": BASE_DIR / "frontend" / "dist" / "manifest.json",
+    }
+}
+
+# --- Règles du groupe (docs/REGLES_GROUPE.md) ---------------------------------
+# Paramètres métier : modifiables sans toucher au code. Montants en millimes.
+DARNA = {
+    "CARTE_DELAI_PAIEMENT_MIN": env.int("CARTE_DELAI_PAIEMENT_MIN", default=15),
+    "COD_MONTANT_MAX_MILLIMES": env.int("COD_MONTANT_MAX_MILLIMES", default=300_000),
+    "COD_APPELS_MAX": env.int("COD_APPELS_MAX", default=3),
+    "LIVRAISON_TENTATIVES_MAX": env.int("LIVRAISON_TENTATIVES_MAX", default=2),
+    "TIMBRE_FISCAL_MILLIMES": env.int("TIMBRE_FISCAL_MILLIMES", default=1_000),
+    "PAIEMENT_TARDIF": "reactiver_sinon_rembourser",
+}
+
+# --- Journalisation -----------------------------------------------------------
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"simple": {"format": "{asctime} {levelname} {name} {message}", "style": "{"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "simple"}},
+    "loggers": {
+        "darna": {"handlers": ["console"], "level": env("LOG_LEVEL", default="INFO")},
+    },
+}

@@ -1,0 +1,82 @@
+# PROGRESS — Darna Pâtisserie
+
+| Jalon | Intitulé | Phase | État |
+|---|---|---|---|
+| J1 | Cadrage | Phase 0 | ✅ Fait |
+| J2 | Choix de l'outil | Phase 0 | ✅ Fait |
+| — | Positionnement et message | Phase 1 | ✅ Fait |
+| — | Direction de design | Phase 2 | ✅ Fait |
+| J3 | Installation | Phase 3 | ✅ Fait |
+| J4 | Paramétrage | Phase 3 | ✅ Fait |
+| J5 | Catalogue | Phase 4 | ⏳ À faire |
+| J6 | Clients et import | Phase 4 | ⏳ À faire |
+| J7 | Pages et design | Phases 5 et 6 | ⏳ À faire |
+| J8 | Commande et paiement | Phase 7 | ⏳ À faire |
+| J9 | Tests et sécurité | Phase 8 | ⏳ À faire |
+| J10 | Mise en ligne | Phase 9 | ⏳ À faire |
+
+---
+
+## Phase 0 — Entretien de vision (J1, J2) · 08/12/2026
+
+**Produit :** `docs/VISION.md` et `docs/REGLES_GROUPE.md`.
+
+**Décisions :** Darna Pâtisserie, centrée sur les pâtisseries tunisiennes sèches en coffrets cadeaux. Ressenti « luxe artisanal chaleureux » (références de ressenti : Bateel, Ladurée). Public : jeunes urbains qui offrent. Outil : Django + HTMX + Vite. Paiement carte de niveau A (passerelle simulée). COD dans les 24 gouvernorats, plafonné à 300 TND. Hébergement H1 sur Render avec PostgreSQL externe.
+
+### Comment l'expliquer au prof
+
+> **J1 — Cadrage.** Nous avons choisi Darna Pâtisserie, mais limitée aux pâtisseries *sèches* (baklawa, makroudh, kaak warka…). Ce choix a des conséquences techniques. Ces produits se conservent 2 à 3 semaines, donc nous pouvons livrer dans les 24 gouvernorats, proposer le paiement à la livraison et faire 2 tentatives de livraison sans risque pour le produit. Une pâtisserie fraîche nous aurait limités au Grand Tunis, sans possibilité de nouvelle tentative. Notre public, de jeunes urbains qui offrent des coffrets, justifie un design premium pensé d'abord pour le mobile.
+>
+> **J2 — Choix de l'outil.** Parmi les outils autorisés, Django est le seul qui offre à la fois une administration complète, l'authentification, la protection CSRF et les migrations de base *et* une liberté totale de design. Avec WooCommerce ou Shopify, nous aurions dû contourner la plateforme pour coder notre propre machine à états et notre passerelle. Avec Flask, nous aurions dû réécrire nous-mêmes l'administration et la sécurité. Nous avons pris le niveau de paiement A (passerelle simulée) parce qu'il permet de démontrer chaque règle (signature HMAC, rejeu, double clic, expiration) sans dépendre d'un service externe le jour de l'oral.
+
+---
+
+## Phase 1 — Positionnement et message · 08/12/2026
+
+**Produit :** `docs/POSITIONING.md` : canevas de positionnement, récit de marque SB7, analyse SUCCESs, voix de la marque, microcopie et texte complet de la page d'accueil.
+
+**Décisions :** promesse A, « Ne venez plus jamais les mains vides » (ما تجيش بيدك فارغة). Titres de section bilingues français et arabe. Histoire d'une jeune maison qui a numérisé le carnet de recettes de sa grand-mère. On s'adresse au client en « vous ».
+
+### Comment l'expliquer au prof
+
+> Avant de dessiner le site, nous avons défini **contre quoi** le client nous compare. Il ne nous compare pas à la pâtisserie du quartier, qui vend au kilo, mais au **cadeau qu'on apporte** quand on rend visite : boîte de supermarché, chocolats, fleurs. Ce choix de catégorie (*Obviously Awesome*, April Dunford) justifie un prix au coffret et une présentation soignée. Ensuite, nous avons construit le message selon *StoryBrand* : le client est le héros, qui veut faire honneur à ses hôtes, et la marque n'est que le guide. Enfin, la promesse retourne une règle d'hospitalité que tout Tunisien connaît (« on ne vient pas les mains vides »). Elle est simple, concrète et émotionnelle, donc mémorable (*Made to Stick*). La date de cuisson écrite à la main sur chaque coffret sert de preuve vérifiable. Les avis affichés sont marqués « illustratifs », parce que le site est pédagogique et qu'on ne présente pas de faux avis comme vrais.
+
+---
+
+## Phase 2 — Direction de design et système de design · 08/12/2026
+
+**Produit :** `PRODUCT.md` (vérité produit), `docs/DESIGN_SYSTEM.md`, `frontend/src/styles/tokens.css` (tokens), le contrat de direction de la page d'accueil (`.impeccable/surfaces/`) et les captures `docs/captures/phase2-*.png`.
+
+**Décisions :**
+- Univers : « Le Cahier de Mima ».
+- Polices : Kalam, Literata et Aref Ruqaa.
+- Palette : « Bic bleu sur carreaux », conforme WCAG 2.2 AA.
+- Accroche de la page d'accueil : « L'étiquette du cahier ».
+- Construction : directement en code, sans maquette image.
+
+### Comment l'expliquer au prof
+
+> Nous avons refusé le design « par défaut » des boutiques de luxe (fond crème, doré, police serif), qui rendrait Darna identique à n'importe quelle confiserie. Nous avons d'abord listé sept univers que tout client tunisien connaît : la boîte de pâtisserie, le plateau de l'Aïd, le cahier d'écolier, les étiquettes bilingues, le margoum… Nous en avons comparé trois sur maquette. Nous avons retenu le **cahier de recettes à carreaux** de la grand-mère, parce qu'il *est* notre histoire de marque et notre preuve : la date de cuisson écrite à la main. Les choix sont mesurables. Chaque couleur de texte a un contraste vérifié par calcul (8,6:1 pour le bleu, 13,2:1 pour le texte, au-dessus du minimum WCAG de 4,5:1). **Un carreau correspond exactement à une ligne de texte** (32 px), ce qui donne un rythme régulier. L'arabe est écrit en *ruq'a*, l'écriture manuscrite apprise à l'école, pour que les titres bilingues semblent écrits de la même main. Enfin, l'animation respecte la préférence système « réduire les animations », et la barre translucide devient opaque si l'utilisateur réduit la transparence.
+
+---
+
+## Phase 3 — Architecture, installation et paramétrage (J3, J4) · 08/12/2026
+
+**Produit :**
+- `docs/ARCHITECTURE.md` et `docs/diagrammes/etats-commande.md` (livrable 1 : diagramme d'états carte et COD) ;
+- le projet Django 5.2 avec 5 applications : `noyau`, `catalogue`, `livraison`, `commandes`, `facturation` ;
+- le front Vite (`frontend/`), le contrôle de santé `/sante/` et le back-office `/gestion/` ;
+- les données initiales : taux de TVA 7 % et 19 %, 3 zones de livraison (7 / 9 / 12 TND) et les 24 gouvernorats ;
+- 37 tests automatisés, tous verts. Le test de concurrence réelle (T17 en parallèle) se lance sur PostgreSQL.
+
+**Décisions :** montants en millimes entiers ; prix saisis TTC, TVA déduite ligne par ligne ; timbre fiscal de 1,000 TND hors TVA ; SQLite en local et PostgreSQL pour la production et le test de concurrence ; secrets uniquement dans `.env` (non versionné), `.env.example` versionné.
+
+### Comment l'expliquer au prof
+
+> **J3 — Installation.** Le projet est découpé en contextes métier qui ne dépendent les uns des autres que dans un sens : le catalogue ne connaît pas les commandes, et les commandes ne connaissent pas le détail des factures. Les règles les plus importantes, l'argent, la TVA et les transitions de statut, sont écrites en Python pur, sans base de données. On peut donc les tester en quelques millisecondes et les lire sans connaître Django. Tous les secrets sont lus dans des variables d'environnement, et `DEBUG` est désactivé par défaut.
+>
+> **J4 — Paramétrage.** Nous avons paramétré les règles du groupe à un seul endroit (`settings.DARNA`) : délai de paiement de 15 min, plafond COD de 300 TND, 3 appels, 2 tentatives de livraison, timbre de 1,000 TND. Quatre garanties sont prouvées par des tests :
+> 1. **Montants exacts.** Ils sont stockés en millimes entiers, et HT + TVA = TTC sur chaque ligne parce que la TVA est calculée par différence.
+> 2. **Statuts contrôlés.** Une seule table liste les transitions permises. Toute autre transition est refusée *et journalisée*.
+> 3. **Stock jamais négatif.** La réservation est une seule requête `UPDATE … WHERE stock >= q`. Entre deux acheteurs du dernier coffret, la base n'en laisse passer qu'un. Une contrainte `CHECK` interdit de toute façon un stock négatif.
+> 4. **Factures sans trou ni doublon.** Le compteur est incrémenté dans la même transaction que la facture : si la facture échoue, le numéro n'est pas consommé. Une facture ne se supprime jamais ; on la corrige par un avoir (série `AV-`).

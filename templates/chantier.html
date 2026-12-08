@@ -1,0 +1,17 @@
+{% load django_vite %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Darna Pâtisserie · en préparation</title>
+  {% vite_hmr_client %}{% vite_asset 'src/main.js' %}
+</head>
+<body class="paper-grid">
+  <p class="bandeau-pedagogique">Site pédagogique — aucun paiement réel</p>
+  <main class="chantier">
+    <p lang="ar">ما تجيش بيدك فارغة</p>
+    <h1>Darna Pâtisserie</h1>
+    <p>La boutique est en préparation (Phase 3 : architecture). Le back-office est sur <a href="/gestion/">/gestion/</a>.</p>
+  </main>
+</body>
+</html>
