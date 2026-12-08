@@ -13,7 +13,7 @@
 | J7 | Pages et design | Phases 5 et 6 | ✅ Fait |
 | J8 | Commande et paiement | Phase 7 | ✅ Fait |
 | J9 | Tests et sécurité | Phase 8 | ✅ Fait |
-| J10 | Mise en ligne | Phase 9 | ⏳ À faire |
+| J10 | Mise en ligne | Phase 9 | 🟡 En ligne ; H9, H10 et la restauration Neon à jouer par l'équipe |
 
 ---
 
@@ -239,3 +239,33 @@
 > **Une page qui ne saute pas.** Sur un réseau lent, la page s'affichait d'abord avec une police de secours, puis la vraie police arrivait et tout se décalait : on pouvait toucher le mauvais bouton. Nous hébergeons maintenant nos polices nous-mêmes, et la police de secours est réglée aux mêmes dimensions que la vraie. On l'a mesuré : le décalage a presque disparu.
 >
 > **Ce qui reste.** Deux points ne peuvent être testés que sur le site en ligne : la course entre deux clients sur une vraie base PostgreSQL, et le HTTPS. Ils sont notés honnêtement « Non testé » et seront faits en Phase 9.
+
+## Phase 9 — Mise en ligne (J10) · 08/12/2026
+
+**Produit :**
+- le site est **en ligne** : https://darna-patisserie.onrender.com (Render gratuit, base PostgreSQL chez Neon à Francfort), en HTTPS, `http://` redirigé ;
+- un **Blueprint** `render.yaml` et un script `deploiement/build.sh` : tout le service est décrit dans le dépôt, sauf les secrets ; le catalogue de démonstration n'est chargé qu'au premier déploiement (`importer_catalogue --si-vide`), pour ne jamais écraser le stock vendu en ligne ;
+- les pages demandées : `CHOIX_NIVEAU.md` (paiement niveau A, ses raisons et ses limites), `CHOIX_HEBERGEMENT.md`, `HEBERGEMENT.md` (étapes E1 → E13, tests H1 → H10, sauvegarde, plan B) et `VARIABLES_ENV.md` (noms sans valeurs) ;
+- **H1 → H8 joués contre le site en ligne** : HTTPS, redirection, DEBUG coupé, en-têtes de sécurité, fichiers statiques compressés, back-office et API protégés, notification non signée refusée ;
+- la **sauvegarde restaurée sur une copie**, répétée en local avec une nouvelle commande `empreinte_donnees` (nombre de lignes par table, total des commandes, numéros de facture) : origine et copie identiques ; la marche à suivre pour la base Neon (branche à un instant passé) est écrite ;
+- le **plan B** : version locale qui fonctionne sans Internet (la banque simulée est sur la même machine), vidéo de 30 s d'un paiement carte (`docs/plan-b/`), captures en ligne `docs/captures/phase9-en-ligne-*.png`.
+
+**Reste à jouer par l'équipe** (demande un compte client sur le site en ligne) : H9 (carte refusée puis acceptée), H10 (paiement à la livraison et atelier), la vérification de H6 dans la console Neon, et la restauration Neon. Les marches à suivre sont dans `HEBERGEMENT.md`.
+
+**Décisions** (valeurs recommandées) :
+- Neon plutôt que la base PostgreSQL gratuite de Render, qui expire ; Render plutôt que PythonAnywhere (accès sortant filtré, pas de PostgreSQL gratuit) ;
+- un seul processus gunicorn à 4 fils : la boutique peut appeler sa propre banque pendant une requête, et le cache des limites est en base (`dbcache`) ;
+- pas de tâche planifiée (payante sur Render) : l'expiration des commandes se fait à la lecture, le rapprochement à la main ;
+- le dépôt GitHub a été poussé une seule fois, avec l'accord de l'équipe, pour que Render puisse construire le site.
+
+### Comment l'expliquer au prof
+
+> **Où est la base ?** Pas sur le serveur. Le disque d'un service Render gratuit est effacé à chaque déploiement : une base SQLite y perdrait toutes les commandes. La base est donc chez Neon, un service PostgreSQL séparé. Le serveur ne connaît que son adresse, rangée dans une variable d'environnement secrète, jamais dans le code.
+>
+> **Comment le site est construit.** À chaque envoi sur GitHub, Render lit `render.yaml`, installe Python et Node, construit le CSS et le JavaScript, rassemble les fichiers statiques, applique les migrations à la base Neon, puis lance gunicorn. Les secrets (clé Django, clé et secret de la banque) sont tirés au hasard par Render ; le mot de passe de la base est saisi à la main dans son tableau de bord.
+>
+> **Pourquoi c'est sûr.** Tout passe en HTTPS, `http://` est redirigé, le navigateur est prié de ne plus jamais revenir en HTTP (HSTS), DEBUG est coupé : une erreur affiche une page simple, sans le code. Nous l'avons vérifié sur le site en ligne, pas seulement en local.
+>
+> **Une sauvegarde qu'on n'a jamais restaurée ne vaut rien.** Nous avons sauvegardé la base, l'avons restaurée dans une base neuve, puis comparé les deux avec une commande qui compte chaque table, additionne les commandes et liste les factures : identiques. En ligne, Neon permet la même chose en créant une copie de la base à un instant passé, sans toucher à la production.
+>
+> **Si tout tombe le jour de l'oral.** Le site tourne aussi sur notre ordinateur, sans Internet, banque comprise. Et si l'ordinateur tombe, il reste la vidéo et les captures de chaque test.
