@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load darna %}
+{% block titre %}Atelier{% endblock %}
+{% block classe_main %}page page--large{% endblock %}
+{% block contenu %}
+{% include "atelier/_nav.html" %}
+<h1 class="titre-page">L'atelier, {{ aujourdhui|date:"l j F" }}</h1>
+{% if rejets %}<p class="message message--error">{% accord rejets "notification de paiement rejetée" "notifications de paiement rejetées" %} aujourd'hui. <a href="{% url 'atelier:journal_paiement' %}">Voir le journal</a></p>{% endif %}
+
+<section class="bloc"><h2 class="titre-bloc">À appeler <span class="compte">{{ a_confirmer|length }}</span></h2>
+  <p class="chapo">Paiement à la livraison : confirmer au téléphone avant de préparer. 3 appels sans réponse annulent la commande.</p>
+  {% include "atelier/_liste.html" with liste=a_confirmer extra="Appels" %}</section>
+<section class="bloc"><h2 class="titre-bloc">Payées par carte, à préparer <span class="compte">{{ a_preparer|length }}</span></h2>
+  {% include "atelier/_liste.html" with liste=a_preparer %}</section>
+<section class="bloc"><h2 class="titre-bloc">En préparation <span class="compte">{{ en_preparation|length }}</span></h2>
+  {% include "atelier/_liste.html" with liste=en_preparation %}</section>
+<section class="bloc"><h2 class="titre-bloc">Chez le livreur <span class="compte">{{ expediees|length }}</span></h2>
+  {% include "atelier/_liste.html" with liste=expediees extra="Absences" %}</section>
+<section class="bloc"><h2 class="titre-bloc">Paiement carte attendu <span class="compte">{{ en_attente_paiement|length }}</span></h2>
+  {% include "atelier/_liste.html" with liste=en_attente_paiement extra="Expire" %}</section>
+{% endblock %}

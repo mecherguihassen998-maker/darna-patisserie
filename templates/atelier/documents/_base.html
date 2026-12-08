@@ -1,0 +1,30 @@
+{% load static darna %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block titre %}{% endblock %} · Darna Pâtisserie</title>
+  <link rel="stylesheet" href="{% static 'atelier/document.css' %}">
+</head>
+<body>
+  <div class="barre-impression">
+    <button type="button" onclick="window.print()">Imprimer ou enregistrer en PDF</button>
+    <span>Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF ».</span>
+  </div>
+  <article class="feuille">
+    <header class="emetteur">
+      <div>
+        <p class="nom">Darna Pâtisserie <span lang="ar" dir="rtl">حلويات دارنا</span></p>
+        <p>Entreprise fictive, projet étudiant M1 · sans matricule fiscal</p>
+      </div>
+      <div class="titre-doc">
+        <h1>{% block intitule %}{% endblock %}</h1>
+        {% block entete %}{% endblock %}
+      </div>
+    </header>
+    {% block corps %}{% endblock %}
+    <footer class="pied-doc">{% block pied %}Montants en dinars tunisiens (TND), 3 décimales.{% endblock %}</footer>
+  </article>
+</body>
+</html>

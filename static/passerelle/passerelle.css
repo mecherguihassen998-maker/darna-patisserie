@@ -1,0 +1,53 @@
+/* Page hébergée de la passerelle simulée : volontairement neutre, sans la charte Darna,
+   pour qu'on voie qu'on a quitté la boutique. */
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1d2733; background: #eef1f5;
+}
+.bandeau {
+  padding: .5rem 1rem; text-align: center; font-size: .8125rem; font-weight: 600;
+  color: #5b3a00; background: #ffe7a8;
+}
+.cadre {
+  width: min(26rem, 100% - 2rem); margin: 2rem auto 3rem; padding: 1.75rem;
+  background: #fff; border: 1px solid #d5dbe3; border-radius: 12px;
+}
+.entete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+.marque { margin: 0; font-weight: 700; letter-spacing: .01em; color: #23466e; }
+.cadenas { margin: 0; color: #1f8a4c; font-size: .75rem; }
+.recap { padding: 1rem 0 1.25rem; border-block: 1px solid #e4e8ee; margin-bottom: 1.25rem; }
+.recap p { margin: 0; }
+.marchand { font-size: .875rem; color: #546171; }
+.montant { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; margin: .25rem 0; }
+.ref { font-size: .8125rem; color: #546171; font-variant-numeric: tabular-nums; }
+.carte { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.champ { grid-column: 1 / -1; display: grid; gap: .375rem; min-width: 0; }
+.champ.demi { grid-column: auto; }
+label { font-size: .875rem; font-weight: 600; }
+input {
+  width: 100%; min-height: 2.75rem; padding: .5rem .75rem;
+  font: inherit; font-variant-numeric: tabular-nums;
+  border: 1px solid #aeb8c5; border-radius: 8px; background: #fff; color: inherit;
+}
+input:focus-visible { outline: 3px solid #23466e40; border-color: #23466e; }
+.payer {
+  grid-column: 1 / -1; min-height: 3rem; margin-top: .25rem;
+  font: inherit; font-weight: 700; color: #fff; background: #23466e;
+  border: 0; border-radius: 8px; cursor: pointer;
+}
+.payer:hover { background: #1a3656; }
+.payer:focus-visible { outline: 3px solid #23466e66; outline-offset: 2px; }
+.erreur { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 8px; background: #fde8e8; color: #8a1c1c; font-size: .9375rem; }
+.erreur-champ { margin: 0; font-size: .8125rem; color: #8a1c1c; }
+.aide { margin-top: 1.5rem; font-size: .875rem; color: #3d4957; }
+.aide summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+.aide dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: .25rem 0 .5rem; }
+.aide dt { font-variant-numeric: tabular-nums; font-family: ui-monospace, Consolas, monospace; }
+.aide dd { margin: 0; }
+.aide p { margin: 0; }
+.retour { margin: 1.25rem 0 0; font-size: .875rem; }
+.retour a { color: #23466e; }
+.note { margin: .75rem 0 0; font-size: .75rem; color: #6a7684; }

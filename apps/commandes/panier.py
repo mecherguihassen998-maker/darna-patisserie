@@ -116,3 +116,20 @@ def nombre_articles(request: HttpRequest) -> int:
     if not panier_id:
         return 0
     return sum(LigneCommande.objects.filter(commande_id=panier_id, commande__statut=Statut.PANIER).values_list("quantite", flat=True))
+
+
+@transaction.atomic
+def restaurer(request: HttpRequest, commande: Commande) -> Commande:
+    """Remet dans un nouveau panier les coffrets d'une commande annulée (banque en panne, carte refusée).
+    Les prix seront ceux du moment : ils sont refigés à la prochaine validation."""
+    if not request.session.session_key:
+        request.session.save()
+    panier = Commande.objects.create(
+        client=commande.client, cle_session=request.session.session_key, gouvernorat=commande.gouvernorat,
+        nom_destinataire=commande.nom_destinataire, telephone=commande.telephone, adresse=commande.adresse,
+    )
+    for ligne in commande.lignes.select_related("produit"):
+        if ligne.produit.actif and ligne.produit.stock > 0:
+            LigneCommande.objects.create(commande=panier, produit=ligne.produit, quantite=min(ligne.quantite, quantite_autorisee(ligne.produit)))
+    request.session[CLE_SESSION] = panier.pk
+    return panier

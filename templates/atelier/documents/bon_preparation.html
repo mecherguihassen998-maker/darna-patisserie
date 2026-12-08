@@ -1,0 +1,17 @@
+{% extends "atelier/documents/_base.html" %}
+{% block titre %}Bon de préparation {{ commande.reference }}{% endblock %}
+{% block intitule %}Bon de préparation{% endblock %}
+{% block entete %}<p>{{ commande.reference }}</p><p>Imprimé le {% now "d/m/Y H:i" %}</p>{% endblock %}
+{% block corps %}
+{% include "atelier/documents/_destinataire.html" %}
+<table class="lignes">
+  <thead><tr><th scope="col">Fait</th><th scope="col">Coffret</th><th scope="col">Référence</th><th scope="col" class="nombre">Quantité</th></tr></thead>
+  <tbody>{% for l in lignes %}<tr><td class="case">☐</td><td>{{ l.libelle }}</td><td>{{ l.sku }}</td><td class="nombre">{{ l.quantite }}</td></tr>{% endfor %}</tbody>
+</table>
+<section class="controle">
+  <p>☐ Date de fabrication écrite à la main sur chaque coffret</p>
+  <p>☐ Coffrets scellés</p>
+  <p>Préparé par : ____________________ &nbsp; Le : ___/___ à ___h___</p>
+</section>
+{% endblock %}
+{% block pied %}Document interne : aucun prix. Le bon de livraison accompagne le colis.{% endblock %}

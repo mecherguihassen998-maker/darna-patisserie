@@ -1,0 +1,51 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Paiement sécurisé · Passerelle de test</title>
+  <link rel="stylesheet" href="{% static 'passerelle/passerelle.css' %}">
+</head>
+<body>
+  <div class="bandeau">Environnement de test · aucune vraie carte n'est débitée</div>
+  <main class="cadre">
+    <header class="entete">
+      <p class="marque">Passerelle de test</p>
+      <p class="cadenas" aria-hidden="true">●</p>
+    </header>
+
+    <section class="recap" aria-label="Paiement demandé">
+      <p class="marchand">Darna Pâtisserie</p>
+      <p class="montant">{{ paiement.montant_affiche }}</p>
+      <p class="ref">Commande {{ paiement.reference_marchand }}</p>
+    </section>
+
+    {% if erreur %}<p class="erreur" role="alert">{{ erreur }}</p>{% endif %}
+
+    <form method="post" class="carte" novalidate>
+      {% csrf_token %}
+      {% for champ in form %}
+        <div class="champ{% if champ.name != 'numero' %} demi{% endif %}">
+          <label for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+          {{ champ }}
+          {% for e in champ.errors %}<p class="erreur-champ">{{ e }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="payer">Payer {{ paiement.montant_affiche }}</button>
+    </form>
+
+    <details class="aide">
+      <summary>Cartes de test</summary>
+      <dl>
+        <dt>4242 4242 4242 4242</dt><dd>acceptée</dd>
+        <dt>4000 0000 0000 0002</dt><dd>refusée</dd>
+      </dl>
+      <p>Date d'expiration future et cryptogramme quelconques.</p>
+    </details>
+
+    <p class="retour"><a href="{% url 'passerelle:annuler' paiement.identifiant %}">Retour à la boutique sans payer</a></p>
+    <p class="note">La carte est saisie sur cette page, hors de la boutique. Darna ne voit jamais son numéro.</p>
+  </main>
+</body>
+</html>

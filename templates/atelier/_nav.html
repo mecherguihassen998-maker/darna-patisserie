@@ -1,0 +1,6 @@
+<nav class="atelier-nav" aria-label="Atelier">
+  <a href="{% url 'atelier:tableau' %}"{% if request.resolver_match.url_name == "tableau" %} aria-current="page"{% endif %}>Commandes</a>
+  <a href="{% url 'atelier:caisse' %}"{% if request.resolver_match.url_name == "caisse" %} aria-current="page"{% endif %}>Caisse du jour</a>
+  <a href="{% url 'atelier:journal_paiement' %}"{% if request.resolver_match.url_name == "journal_paiement" %} aria-current="page"{% endif %}>Journal des paiements</a>
+  <a href="{% url 'admin:index' %}">Administration</a>
+</nav>

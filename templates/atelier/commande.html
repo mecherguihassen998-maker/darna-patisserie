@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load darna %}
+{% block titre %}{{ commande.reference }} · Atelier{% endblock %}
+{% block classe_main %}page page--large{% endblock %}
+{% block contenu %}
+{% include "atelier/_nav.html" %}
+<p class="tampon{% if commande.statut == 'annulee' or commande.statut == 'retournee' or commande.statut == 'expiree' %} tampon--alerte{% endif %}">{{ commande.get_statut_display }}</p>
+<h1 class="titre-page">{{ commande.reference }}</h1>
+<p class="chapo">{{ commande.get_mode_paiement_display }} · {{ commande.total_ttc|tnd }} · validée le {{ commande.valide_le|date:"d/m/Y H:i" }}{% if commande.client %} · compte {{ commande.client.email }}{% endif %}</p>
+
+<div class="atelier-grille">
+  <div>
+    <section class="bloc"><h2 class="titre-bloc">Livraison</h2>
+      <p>{{ commande.nom_destinataire }} · {{ commande.telephone|telephone }}<br>{{ commande.adresse }}<br>{{ commande.gouvernorat.nom }} ({{ commande.gouvernorat.zone.nom }})</p>
+      {% if a_encaisser %}<p class="a-encaisser">À encaisser à la livraison : <strong>{{ a_encaisser|tnd }}</strong></p>{% endif %}
+    </section>
+
+    <section class="bloc"><h2 class="titre-bloc">Coffrets</h2>
+      {% if modifiable %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="modifier">{% endif %}
+      <div class="defile"><table class="tableau">
+        <thead><tr><th scope="col">Coffret</th><th scope="col" class="nombre">Quantité</th><th scope="col" class="nombre">Total TTC</th></tr></thead>
+        <tbody>{% for l in lignes %}<tr><td>{{ l.libelle }} <span class="sku">{{ l.sku }}</span></td>
+          <td class="nombre">{% if modifiable %}<label class="visuellement-cache" for="q{{ l.pk }}">Quantité de {{ l.libelle }}</label><input class="quantite-atelier" id="q{{ l.pk }}" name="quantite_{{ l.pk }}" type="number" min="0" max="20" value="{{ l.quantite }}">{% else %}{{ l.quantite }}{% endif %}</td>
+          <td class="nombre">{{ l.total_ttc|tnd }}</td></tr>{% endfor %}
+          <tr><td>Livraison + timbre</td><td></td><td class="nombre">{{ commande.frais_livraison_ttc|add:commande.timbre_fiscal|tnd }}</td></tr>
+          <tr><th scope="row">Total</th><td></td><td class="nombre"><strong>{{ commande.total_ttc|tnd }}</strong></td></tr>
+        </tbody></table></div>
+      {% if modifiable %}<button class="bouton bouton--secondaire" type="submit">Enregistrer le changement</button>
+      <p class="champ__aide">Avant l'expédition seulement : la réservation est refaite et le plafond COD revérifié. 0 retire le coffret.</p></form>{% endif %}
+    </section>
+
+    <section class="bloc"><h2 class="titre-bloc">Historique</h2>
+      <ol class="historique">{% for j in journal %}<li{% if not j.accepte %} class="historique--refus"{% endif %}><time>{{ j.cree_le|date:"d/m H:i" }}</time> {{ j.depuis }} → {{ j.vers }}{% if not j.accepte %} (refusée){% endif %} · {{ j.motif }} <span class="acteur">{{ j.acteur }}</span></li>{% endfor %}</ol>
+      {% if appels %}<h3 class="sous-titre">Appels</h3><ol class="historique">{% for a in appels %}<li><time>{{ a.cree_le|date:"d/m H:i" }}</time> {{ a.get_resultat_display }}{% if a.note %} · {{ a.note }}{% endif %} <span class="acteur">{{ a.agent }}</span></li>{% endfor %}</ol>{% endif %}
+      {% if passages %}<h3 class="sous-titre">Passages du livreur</h3><ol class="historique">{% for p in passages %}<li><time>{{ p.cree_le|date:"d/m H:i" }}</time> {{ p.get_resultat_display }}{% if p.montant_attendu %} · encaissé {{ p.montant_encaisse|tnd }} / {{ p.montant_attendu|tnd }}{% if p.ecart %} <strong class="ecart">écart {{ p.ecart|tnd }}</strong>{% endif %}{% endif %}{% if p.note %} · {{ p.note }}{% endif %} <span class="acteur">{{ p.livreur }}</span></li>{% endfor %}</ol>{% endif %}
+      {% if paiements %}<h3 class="sous-titre">Paiement par carte</h3><ol class="historique">{% for t in paiements %}<li><time>{{ t.cree_le|date:"d/m H:i" }}</time> tentative {{ t.numero }} · {{ t.get_statut_display }}</li>{% endfor %}
+        {% for e in journal_paiement %}<li><time>{{ e.recu_le|date:"d/m H:i:s" }}</time> {{ e.get_source_display }} · {{ e.get_resultat_display }} · <code>{{ e.motif }}</code></li>{% endfor %}</ol>{% endif %}
+    </section>
+  </div>
+
+  <aside class="atelier-actions" aria-label="Actions">
+    {% if risque %}<section class="bloc"><h2 class="titre-bloc">Risque <span class="risque risque--{{ risque.niveau|slugify }}">{{ risque.niveau }} · {{ risque.score }}/100</span></h2>
+      {% if risque.raisons %}<ul class="raisons">{% for r in risque.raisons %}<li>{{ r }}</li>{% endfor %}</ul>{% else %}<p>Aucun signal.</p>{% endif %}
+      <p class="champ__aide">Le score aide à décider ; il n'annule jamais une commande tout seul.</p></section>{% endif %}
+
+    {% if commande.statut == S.A_CONFIRMER %}
+    <section class="bloc"><h2 class="titre-bloc">Appel de confirmation</h2>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="appel">
+        <div class="champ"><div class="choix">{{ form_appel.resultat }}</div></div>
+        {% with champ=form_appel.note %}{% include "comptes/_champ.html" %}{% endwith %}
+        <button class="bouton" type="submit">Noter l'appel</button></form></section>
+    {% endif %}
+
+    {% if commande.statut == S.PAYEE %}
+    <section class="bloc"><h2 class="titre-bloc">Préparation</h2>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="preparer"><button class="bouton" type="submit">Mettre en préparation</button></form></section>
+    {% endif %}
+
+    {% if commande.statut == S.EN_PREPARATION %}
+    <section class="bloc"><h2 class="titre-bloc">Préparation et départ</h2>
+      <p><a href="{% url 'atelier:bon_preparation' commande.reference %}" target="_blank">Bon de préparation</a> · <a href="{% url 'atelier:bon_livraison' commande.reference %}" target="_blank">Bon de livraison</a></p>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="expedier">
+        {% with champ=form_expedier.livreur %}{% include "comptes/_champ.html" %}{% endwith %}
+        <button class="bouton" type="submit">Remettre au livreur</button></form></section>
+    {% endif %}
+
+    {% if commande.statut == S.EXPEDIEE %}
+    <section class="bloc"><h2 class="titre-bloc">Passage du livreur</h2>
+      <p><a href="{% url 'atelier:bon_livraison' commande.reference %}" target="_blank">Bon de livraison</a></p>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="tentative">
+        <div class="champ"><div class="choix">{{ form_tentative.resultat }}</div></div>
+        {% with champ=form_tentative.livreur %}{% include "comptes/_champ.html" %}{% endwith %}
+        {% with champ=form_tentative.montant_encaisse %}{% include "comptes/_champ.html" %}{% endwith %}
+        <fieldset class="non-livres"><legend>Livraison partielle : coffrets non livrés</legend>
+          {% for l in lignes %}<label>{{ l.libelle }} <input type="number" name="non_livre_{{ l.pk }}" min="0" max="{{ l.quantite }}" value="0" class="quantite-atelier"></label>{% endfor %}</fieldset>
+        {% with champ=form_tentative.intact %}{% include "comptes/_champ.html" %}{% endwith %}
+        {% with champ=form_tentative.note %}{% include "comptes/_champ.html" %}{% endwith %}
+        <button class="bouton" type="submit">Noter le passage</button></form></section>
+    {% endif %}
+
+    {% if commande.statut == S.A_CONFIRMER or commande.statut == S.EN_PREPARATION or commande.statut == S.EXPEDIEE %}
+    <section class="bloc"><h2 class="titre-bloc">Adresse</h2>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="adresse">
+        {% with champ=form_adresse.adresse %}{% include "comptes/_champ.html" %}{% endwith %}
+        <button class="bouton bouton--secondaire" type="submit">Corriger l'adresse</button></form></section>
+    {% endif %}
+
+    {% if facture or avoirs %}<section class="bloc"><h2 class="titre-bloc">Pièces</h2><ul class="raisons">
+      {% if facture %}<li><a href="{% url 'atelier:facture' facture.numero %}" target="_blank">Facture {{ facture.numero }}</a> · {{ facture.total_ttc|tnd }}</li>{% endif %}
+      {% for a in avoirs %}<li><a href="{% url 'atelier:avoir' a.numero %}" target="_blank">Avoir {{ a.numero }}</a> · −{{ a.total_ttc|tnd }}</li>{% endfor %}</ul></section>{% endif %}
+
+    {% if commande.statut == S.A_CONFIRMER or commande.statut == S.EN_PREPARATION or commande.statut == S.PAYEE or commande.statut == S.VALIDEE %}
+    <section class="bloc"><h2 class="titre-bloc">Annuler</h2>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="annuler">
+        <div class="champ"><label for="motif">Motif</label><input id="motif" name="motif" maxlength="200" required></div>
+        <button class="bouton bouton--secondaire" type="submit">Annuler la commande</button>
+        <p class="champ__aide">{% if commande.statut == S.PAYEE or commande.statut == S.EN_PREPARATION and not cod %}Payée par carte : un avoir est émis et le remboursement est à faire.{% else %}Le stock réservé est libéré.{% endif %}</p></form></section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

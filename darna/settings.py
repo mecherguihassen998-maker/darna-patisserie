@@ -54,6 +54,9 @@ INSTALLED_APPS = [
     "apps.livraison",
     "apps.commandes",
     "apps.facturation",
+    "apps.paiement",
+    "apps.passerelle",
+    "apps.atelier",
     "apps.pages",
 ]
 
@@ -169,6 +172,23 @@ DARNA = {
     "TIMBRE_FISCAL_MILLIMES": env.int("TIMBRE_FISCAL_MILLIMES", default=1_000),
     "PAIEMENT_TARDIF": "reactiver_sinon_rembourser",
 }
+
+# --- Paiement par carte (passerelle simulée, app apps.passerelle) -------------
+# La boutique et la passerelle partagent deux secrets, comme avec une vraie banque :
+# la clé API (la boutique s'authentifie) et le secret webhook (la passerelle signe ses notifications).
+PASSERELLE = {
+    "URL": env("PASSERELLE_URL", default="http://127.0.0.1:8000/passerelle"),
+    "CLE_API": env("PASSERELLE_CLE_API"),
+    "SECRET_WEBHOOK": env("PASSERELLE_SECRET_WEBHOOK"),
+    # Adresse publique de la boutique, pour l'URL de notification et l'URL de retour
+    "URL_BOUTIQUE": env("URL_BOUTIQUE", default="http://127.0.0.1:8000"),
+    "DELAI_CONNEXION": env.float("PASSERELLE_DELAI_CONNEXION", default=2.0),
+    "DELAI_LECTURE": env.float("PASSERELLE_DELAI_LECTURE", default=5.0),
+    "TOLERANCE_HORODATAGE": 300,  # secondes : une notification plus vieille est refusée
+}
+
+# Les tests remplacent le réseau par un client en mémoire (apps/noyau/essais.py)
+TEST_RUNNER = "apps.noyau.essais.Lanceur"
 
 # --- Journalisation -----------------------------------------------------------
 LOGGING = {

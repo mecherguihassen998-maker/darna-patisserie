@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load darna %}
+{% block titre %}Caisse du {{ jour|date:"d/m/Y" }} · Atelier{% endblock %}
+{% block classe_main %}page page--large{% endblock %}
+{% block contenu %}
+{% include "atelier/_nav.html" %}
+<h1 class="titre-page">Caisse du {{ jour|date:"l j F Y" }}</h1>
+<p class="chapo">Ce que chaque livreur devait encaisser (factures COD livrées ce jour), ce qu'il a déclaré à la livraison, et ce qu'il a remis le soir. Un écart est gardé ici&nbsp;: il ne modifie jamais une facture.</p>
+<p class="jours"><a href="?jour={{ veille|date:'Y-m-d' }}">← {{ veille|date:"d/m" }}</a> <a href="?jour={{ lendemain|date:'Y-m-d' }}">{{ lendemain|date:"d/m" }} →</a></p>
+<div class="defile"><table class="tableau">
+  <thead><tr><th scope="col">Livreur</th><th scope="col" class="nombre">Livraisons</th><th scope="col" class="nombre">Attendu</th><th scope="col" class="nombre">Déclaré</th><th scope="col" class="nombre">Remis</th><th scope="col" class="nombre">Écart</th></tr></thead>
+  <tbody>
+    {% for l in lignes %}<tr><td>{{ l.livreur }}<br><span class="sku">{{ l.commandes|join:", " }}</span></td><td class="nombre">{{ l.livraisons }}</td><td class="nombre">{{ l.attendu|tnd }}</td><td class="nombre">{{ l.declare|tnd }}</td>
+      <td class="nombre">{% if l.remis is None %}<em>pas encore</em>{% else %}{{ l.remis|tnd }}{% endif %}</td>
+      <td class="nombre">{% if l.ecart is None %}—{% elif l.ecart == 0 %}juste{% else %}<strong class="ecart">{{ l.ecart|tnd }}</strong>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="6">Aucune livraison encaissée ce jour.</td></tr>{% endfor %}
+    {% if lignes %}<tr><th scope="row">Total</th><td></td><td class="nombre"><strong>{{ total_attendu|tnd }}</strong></td><td class="nombre">{{ total_declare|tnd }}</td><td class="nombre">{{ total_remis|tnd }}</td><td></td></tr>{% endif %}
+  </tbody></table></div>
+<section class="bloc"><h2 class="titre-bloc">Enregistrer une remise</h2>
+  <form method="post" class="grille-champs">{% csrf_token %}
+    {% with champ=form.livreur %}{% include "comptes/_champ.html" %}{% endwith %}
+    {% with champ=form.montant_remis %}{% include "comptes/_champ.html" %}{% endwith %}
+    <div class="champ--large">{% with champ=form.note %}{% include "comptes/_champ.html" %}{% endwith %}</div>
+    <div><button class="bouton" type="submit">Enregistrer</button></div>
+  </form></section>
+{% endblock %}

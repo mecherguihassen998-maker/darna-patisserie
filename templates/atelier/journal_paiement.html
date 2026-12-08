@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load darna %}
+{% block titre %}Journal des paiements · Atelier{% endblock %}
+{% block classe_main %}page page--large{% endblock %}
+{% block contenu %}
+{% include "atelier/_nav.html" %}
+<h1 class="titre-page">Journal des paiements</h1>
+<p class="chapo">Une ligne par notification de la banque (ou par rapprochement), acceptée ou rejetée. Aucun numéro de carte, aucun secret.</p>
+<div class="defile"><table class="tableau">
+  <thead><tr><th scope="col">Reçue</th><th scope="col">Source</th><th scope="col">Référence</th><th scope="col">Type</th><th scope="col" class="nombre">Montant</th><th scope="col">Résultat</th><th scope="col">Motif</th><th scope="col">Statut après</th></tr></thead>
+  <tbody>{% for e in entrees %}<tr{% if e.resultat == "rejete" %} class="ligne-rejet"{% endif %}>
+    <td>{{ e.recu_le|date:"d/m H:i:s" }}</td><td>{{ e.source }}</td>
+    <td>{% if e.reference %}<a href="{% url 'atelier:commande' e.reference %}">{{ e.reference }}</a>{% else %}—{% endif %}</td>
+    <td>{{ e.type|default:"—" }}</td><td class="nombre">{% if e.montant is not None %}{{ e.montant|tnd }}{% else %}—{% endif %}</td>
+    <td>{{ e.get_resultat_display }}</td><td><code>{{ e.motif }}</code></td><td>{{ e.statut_commande|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="8">Aucune notification reçue.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

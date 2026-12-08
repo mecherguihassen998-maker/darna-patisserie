@@ -1,0 +1,22 @@
+{% load darna %}
+{% if liste %}
+<div class="defile">
+  <table class="tableau">
+    <thead><tr><th scope="col">Référence</th><th scope="col">Client</th><th scope="col">Gouvernorat</th><th scope="col">Paiement</th><th scope="col" class="nombre">Total</th>{% if extra %}<th scope="col">{{ extra }}</th>{% endif %}</tr></thead>
+    <tbody>
+      {% for c in liste %}
+        <tr>
+          <td><a href="{% url 'atelier:commande' c.reference %}">{{ c.reference }}</a></td>
+          <td>{{ c.nom_destinataire }}</td>
+          <td>{{ c.gouvernorat.nom }}</td>
+          <td>{{ c.get_mode_paiement_display }}</td>
+          <td class="nombre">{{ c.total_ttc|tnd }}</td>
+          {% if extra == "Appels" %}<td>{{ c.sans_reponse }} sans réponse · risque <span class="risque risque--{{ c.risque.niveau|slugify }}">{{ c.risque.niveau }} ({{ c.risque.score }})</span></td>
+          {% elif extra == "Absences" %}<td>{{ c.absences }}</td>
+          {% elif extra == "Expire" %}<td>{{ c.expire_le|time:"H:i" }}</td>{% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<p class="vide-atelier">Rien ici pour l'instant.</p>{% endif %}

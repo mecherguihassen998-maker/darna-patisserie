@@ -37,3 +37,82 @@ class Gouvernorat(models.Model):
 
     def __str__(self) -> str:
         return self.nom
+
+
+# --- Paiement à la livraison : appels, tentatives, caisse --------------------------------------
+# Les commandes sont désignées par chaîne ("commandes.Commande") : l'app commandes dépend déjà de
+# celle-ci pour les gouvernorats, et une dépendance circulaire à l'import serait une erreur.
+
+class ResultatAppel(models.TextChoices):
+    CONFIRME = "confirme", "Confirmé"
+    INJOIGNABLE = "injoignable", "Injoignable"
+    ANNULE = "annule", "Annulé par le client"
+
+
+class AppelConfirmation(models.Model):
+    """Journal daté des appels de confirmation (C2). 3 « injoignable » = annulation automatique."""
+
+    commande = models.ForeignKey("commandes.Commande", on_delete=models.CASCADE, related_name="appels")
+    resultat = models.CharField(max_length=12, choices=ResultatAppel.choices)
+    note = models.CharField(max_length=255, blank=True)
+    agent = models.CharField(max_length=80)
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["cree_le", "pk"]
+        verbose_name = "appel de confirmation"
+
+    def __str__(self) -> str:
+        return f"{self.commande} · {self.get_resultat_display()} · {self.cree_le:%d/%m %H:%M}"
+
+
+class ResultatLivraison(models.TextChoices):
+    LIVRE = "livre", "Livré et encaissé"
+    PARTIEL = "partiel", "Livraison partielle"
+    ABSENT = "absent", "Client absent"
+    REFUS = "refus", "Refus du colis"
+    ADRESSE = "adresse", "Adresse erronée"
+
+
+class TentativeLivraison(models.Model):
+    """Chaque passage du livreur (C5). Le montant encaissé est celui que déclare le livreur :
+    un écart avec le montant attendu est noté, il ne modifie JAMAIS la facture."""
+
+    commande = models.ForeignKey("commandes.Commande", on_delete=models.CASCADE, related_name="tentatives_livraison")
+    resultat = models.CharField(max_length=10, choices=ResultatLivraison.choices)
+    montant_attendu = models.PositiveIntegerField(default=0, help_text="Millimes à encaisser (0 si payé par carte)")
+    montant_encaisse = models.PositiveIntegerField(default=0, help_text="Millimes déclarés par le livreur")
+    note = models.CharField(max_length=255, blank=True)
+    livreur = models.CharField(max_length=80)
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["cree_le", "pk"]
+        verbose_name = "tentative de livraison"
+
+    def __str__(self) -> str:
+        return f"{self.commande} · {self.get_resultat_display()} · {self.cree_le:%d/%m %H:%M}"
+
+    @property
+    def ecart(self) -> int:
+        return self.montant_encaisse - self.montant_attendu
+
+
+class RemiseCaisse(models.Model):
+    """Argent liquide remis par un livreur en fin de journée (C7). Rapproché avec les encaissements déclarés."""
+
+    jour = models.DateField()
+    livreur = models.CharField(max_length=80)
+    montant_remis = models.PositiveIntegerField(help_text="En millimes")
+    note = models.CharField(max_length=255, blank=True)
+    enregistre_par = models.CharField(max_length=80)
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-jour", "livreur"]
+        constraints = [models.UniqueConstraint(fields=["jour", "livreur"], name="remise_unique_par_jour")]
+        verbose_name = "remise de caisse"
+        verbose_name_plural = "remises de caisse"
+
+    def __str__(self) -> str:
+        return f"{self.jour:%d/%m/%Y} · {self.livreur} · {Montant(self.montant_remis)}"

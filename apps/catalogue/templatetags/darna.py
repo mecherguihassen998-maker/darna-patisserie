@@ -28,6 +28,14 @@ def telephone(normalise) -> str:
     return afficher_telephone(normalise) if normalise else ""
 
 
+@register.filter
+def taux(points_de_base) -> str:
+    """700 -> '7 %', 1900 -> '19 %', 1250 -> '12,5 %' (taux de TVA en points de base)."""
+    pb = int(points_de_base)
+    texte = f"{pb // 100}" if pb % 100 == 0 else f"{pb / 100:.2f}".rstrip("0").replace(".", ",")
+    return f"{texte} %"
+
+
 @register.simple_tag
 def accord(nombre, singulier, pluriel):
     """Accord en nombre : '1 coffret', '0 coffret', '2 coffrets' (en français, 0 et 1 sont au singulier)."""

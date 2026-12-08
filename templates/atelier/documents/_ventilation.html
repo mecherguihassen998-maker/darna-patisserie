@@ -1,0 +1,11 @@
+{% load darna %}
+<table class="ventilation">
+  <thead><tr><th scope="col">Taux de TVA</th><th scope="col" class="nombre">Base HT</th><th scope="col" class="nombre">TVA</th><th scope="col" class="nombre">TTC</th></tr></thead>
+  <tbody>{% for t in taux %}<tr><td>{{ t.taux|taux }}</td><td class="nombre">{{ t.ht|tnd }}</td><td class="nombre">{{ t.tva|tnd }}</td><td class="nombre">{{ t.ttc|tnd }}</td></tr>{% endfor %}</tbody>
+</table>
+<dl class="totaux">
+  <dt>Total HT</dt><dd>{{ piece.total_ht|tnd }}</dd>
+  <dt>Total TVA</dt><dd>{{ piece.total_tva|tnd }}</dd>
+  {% if piece.timbre_fiscal %}<dt>Timbre fiscal</dt><dd>{{ piece.timbre_fiscal|tnd }}</dd>{% endif %}
+  <dt class="total">{{ libelle_total }}</dt><dd class="total">{{ piece.total_ttc|tnd }}</dd>
+</dl>

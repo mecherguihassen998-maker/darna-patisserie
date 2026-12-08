@@ -108,3 +108,19 @@ def emettre_avoir(facture: Facture, motif: str) -> Avoir:
         )
     logger.info("Avoir %s émis sur %s : %s", avoir.numero, facture.numero, motif)
     return avoir
+
+
+def emettre_avoir_partiel(facture: Facture, lignes: list[LigneTaxable], motif: str) -> Avoir:
+    """Avoir partiel (livraison partielle) : crédite seulement les lignes données, TVA recalculée
+    ligne par ligne comme sur la facture. Le timbre fiscal n'est pas crédité : la facture existe toujours."""
+    ventilation = ventiler(lignes, timbre_millimes=0)
+    if ventilation.total_ttc <= 0 or ventilation.total_ttc > facture.total_ttc - facture.timbre_fiscal:
+        raise IncoherenceMontant(f"Avoir partiel de {ventilation.total_ttc} impossible sur {facture.numero}")
+    with transaction.atomic():
+        avoir = Avoir.objects.create(
+            numero=prochain_numero("AV"), facture=facture, motif=motif[:255],
+            total_ht=ventilation.total_ht, total_tva=ventilation.total_tva, timbre_fiscal=0,
+            total_ttc=ventilation.total_ttc, ventilation=_ventilation_json(ventilation),
+        )
+    logger.info("Avoir partiel %s émis sur %s : %s", avoir.numero, facture.numero, motif)
+    return avoir

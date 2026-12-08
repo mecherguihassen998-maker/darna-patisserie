@@ -1,0 +1,47 @@
+/* Pièces imprimables (bons, factures, avoirs) : A4, noir sur blanc, sans la grille du site. */
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: light; }
+body { margin: 0; font: 11pt/1.45 Georgia, "Times New Roman", serif; color: #111; background: #e8e8e3; }
+.barre-impression { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; padding: .75rem 1rem; font: 14px/1.4 system-ui, sans-serif; background: #1b3fa0; color: #fff; }
+.barre-impression button { min-height: 40px; padding: 0 1rem; font: 600 14px system-ui, sans-serif; color: #1b3fa0; background: #fff; border: 0; border-radius: 2px; cursor: pointer; }
+.feuille { width: min(210mm, 100%); min-height: 297mm; margin: 1.5rem auto; padding: 16mm 15mm; background: #fff; }
+.emetteur { display: flex; justify-content: space-between; gap: 2rem; padding-bottom: 6mm; border-bottom: 2px solid #111; }
+.emetteur p { margin: 0; font-size: 9.5pt; color: #444; }
+.emetteur .nom { font-size: 15pt; font-weight: 700; color: #111; }
+.emetteur [lang="ar"] { font-weight: 400; margin-inline-start: .4em; }
+.titre-doc { text-align: end; }
+.titre-doc h1 { margin: 0 0 1mm; font-size: 18pt; letter-spacing: .02em; }
+.titre-doc p { font-variant-numeric: tabular-nums; }
+.parties { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin: 7mm 0; }
+.parties h2 { margin: 0 0 1mm; font: 600 8.5pt/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: #555; }
+.parties p { margin: 0; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: start; font: 600 8.5pt/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: #444; border-bottom: 1.5px solid #111; padding: 2mm 1.5mm; }
+td { padding: 2mm 1.5mm; border-bottom: .5px solid #bbb; vertical-align: top; }
+.nombre { text-align: end; white-space: nowrap; }
+.case { width: 10mm; font-size: 13pt; }
+.lignes tr.total th, .lignes tr.total td { border-top: 1.5px solid #111; border-bottom: 0; font-weight: 700; font-size: 11pt; text-transform: none; letter-spacing: 0; color: #111; }
+.ventilation { width: 60%; margin: 7mm 0 0 auto; }
+.totaux { display: grid; grid-template-columns: 1fr auto; width: 60%; margin: 3mm 0 0 auto; gap: 1mm 6mm; font-variant-numeric: tabular-nums; }
+.totaux dt, .totaux dd { margin: 0; }
+.totaux dd { text-align: end; }
+.totaux .total { font-weight: 700; font-size: 12.5pt; border-top: 1.5px solid #111; padding-top: 2mm; }
+.encaisser { margin: 0 0 6mm; padding: 4mm; border: 2px solid #111; font-size: 14pt; }
+.controle { margin-top: 10mm; }
+.controle p { margin: 0 0 4mm; }
+.signature { height: 22mm; border: .5px solid #999; }
+.mention { margin-top: 6mm; font-size: 9.5pt; color: #444; }
+.pied-doc { margin-top: 12mm; padding-top: 3mm; border-top: .5px solid #999; font-size: 8.5pt; color: #555; }
+@media (max-width: 640px) {
+  .feuille { padding: 6mm 4mm; min-height: 0; margin: 0; }
+  .emetteur, .parties { display: block; }
+  .titre-doc { text-align: start; margin-top: 4mm; }
+  .ventilation, .totaux { width: 100%; }
+}
+@page { size: A4; margin: 0; }
+@media print {
+  body { background: #fff; }
+  .barre-impression { display: none; }
+  .feuille { margin: 0; width: auto; min-height: 0; }
+  tr { break-inside: avoid; }
+}

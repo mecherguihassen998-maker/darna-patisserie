@@ -1,0 +1,23 @@
+{% extends "atelier/documents/_base.html" %}
+{% load darna %}
+{% block titre %}Bon de livraison {{ commande.reference }}{% endblock %}
+{% block intitule %}Bon de livraison{% endblock %}
+{% block entete %}<p>{{ commande.reference }}</p><p>Imprimé le {% now "d/m/Y H:i" %}</p>{% endblock %}
+{% block corps %}
+{% include "atelier/documents/_destinataire.html" %}
+<p class="encaisser">{% if a_encaisser %}À encaisser en espèces&nbsp;: <strong>{{ a_encaisser|tnd }}</strong>{% else %}Déjà payée par carte&nbsp;: <strong>rien à encaisser</strong>{% endif %}</p>
+<table class="lignes">
+  <thead><tr><th scope="col">Coffret</th><th scope="col" class="nombre">Quantité</th><th scope="col" class="nombre">Total TTC</th></tr></thead>
+  <tbody>{% for l in lignes %}<tr><td>{{ l.libelle }}</td><td class="nombre">{{ l.quantite }}</td><td class="nombre">{{ l.total_ttc|tnd }}</td></tr>{% endfor %}
+    <tr><td>Livraison</td><td></td><td class="nombre">{{ commande.frais_livraison_ttc|tnd }}</td></tr>
+    <tr><td>Timbre fiscal</td><td></td><td class="nombre">{{ commande.timbre_fiscal|tnd }}</td></tr>
+    <tr class="total"><th scope="row">Total TTC</th><td></td><td class="nombre">{{ commande.total_ttc|tnd }}</td></tr></tbody>
+</table>
+<section class="controle">
+  <p>Résultat : ☐ livré &nbsp; ☐ livraison partielle &nbsp; ☐ absent &nbsp; ☐ refus &nbsp; ☐ adresse erronée</p>
+  <p>Montant reçu : ________________ TND</p>
+  <p>Signature du client :</p>
+  <p class="signature"></p>
+</section>
+{% endblock %}
+{% block pied %}Ce bon n'est pas une facture. La facture est émise à l'encaissement.{% endblock %}

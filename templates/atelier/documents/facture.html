@@ -1,0 +1,18 @@
+{% extends "atelier/documents/_base.html" %}
+{% load darna %}
+{% block titre %}Facture {{ facture.numero }}{% endblock %}
+{% block intitule %}Facture{% endblock %}
+{% block entete %}<p>N° {{ facture.numero }}</p><p>Émise le {{ facture.emise_le|date:"d/m/Y" }}</p>{% endblock %}
+{% block corps %}
+<section class="parties">
+  <div><h2>Client</h2><p>{{ facture.nom_client }}<br>{{ commande.adresse }}<br>{{ commande.gouvernorat.nom }}</p></div>
+  <div><h2>Commande</h2><p>{{ commande.reference }}<br>{% if facture.mode_paiement == "carte" %}Payée par carte{% else %}Payée à la livraison, en espèces{% endif %}</p></div>
+</section>
+<table class="lignes">
+  <thead><tr><th scope="col">Désignation</th><th scope="col" class="nombre">Qté</th><th scope="col" class="nombre">PU TTC</th><th scope="col" class="nombre">TVA</th><th scope="col" class="nombre">HT</th><th scope="col" class="nombre">TTC</th></tr></thead>
+  <tbody>{% for l in facture.lignes.all %}<tr><td>{{ l.libelle }}</td><td class="nombre">{{ l.quantite }}</td><td class="nombre">{{ l.prix_unitaire_ttc|tnd }}</td><td class="nombre">{{ l.taux_tva_pb|taux }}</td><td class="nombre">{{ l.ht|tnd }}</td><td class="nombre">{{ l.ttc|tnd }}</td></tr>{% endfor %}</tbody>
+</table>
+{% include "atelier/documents/_ventilation.html" with piece=facture taux=ventilation libelle_total="Net à payer TTC" %}
+{% with avoirs=facture.avoirs.all %}{% if avoirs %}<p class="mention">Avoirs émis sur cette facture : {% for a in avoirs %}{{ a.numero }} (−{{ a.total_ttc|tnd }}){% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}{% endwith %}
+{% endblock %}
+{% block pied %}Facture émise {% if facture.mode_paiement == "carte" %}à la confirmation du paiement par la banque{% else %}à la livraison encaissée{% endif %}. Une facture n'est jamais modifiée ni supprimée : une correction se fait par avoir. Montants en TND.{% endblock %}

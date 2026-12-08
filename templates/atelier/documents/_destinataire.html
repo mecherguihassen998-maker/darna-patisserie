@@ -1,0 +1,5 @@
+{% load darna %}
+<section class="parties">
+  <div><h2>Livrer à</h2><p>{{ commande.nom_destinataire }}<br>{{ commande.telephone|telephone }}<br>{{ commande.adresse }}<br>{{ commande.gouvernorat.nom }}</p></div>
+  <div><h2>Commande</h2><p>{{ commande.reference }}<br>validée le {{ commande.valide_le|date:"d/m/Y à H:i" }}<br>{{ commande.get_mode_paiement_display }}</p></div>
+</section>

@@ -137,15 +137,46 @@ Voir [`IMPORT_CSV.md`](IMPORT_CSV.md). La simulation exécute le vrai code dans 
 - **Frise de suivi** (`apps/commandes/frise.py`). Elle est calculée depuis le statut et le journal des transitions acceptées. Le chemin dépend du mode de paiement, et une commande annulée, expirée ou retournée s'arrête sur une étape « arrêt ».
 - **Coût.** Seuls `transform` et `opacity` s'animent. La hauteur des étapes de commande est la seule exception, comme pour un accordéon. Le module JavaScript passe à 35 Ko compressé avec Motion.
 
+### 4.12 Paiement par carte, paiement à la livraison et atelier (Phase 7)
+
+Trois nouveaux contextes :
+
+| App | Rôle | Ce qu'elle ne fait jamais |
+|---|---|---|
+| `apps/passerelle` | La **banque simulée** : API marchand (`/passerelle/api/paiements/`, clé `Bearer`, en-tête `Idempotency-Key`), page de paiement hébergée (`/passerelle/payer/<id>/`), notifications signées. Son admin permet de rejouer une notification et de **simuler une panne** (API en 503). | Garder un numéro de carte : seulement les 4 derniers chiffres. |
+| `apps/paiement` | Côté boutique : la **couche anti-corruption** `client.py` (seul endroit qui parle HTTP à la banque), le **disjoncteur**, les tentatives, le webhook `/paiement/notification/`, le **journal des paiements**, le rapprochement. | Passer une commande « Payée » sur la page de retour du navigateur. |
+| `apps/atelier` | Back-office de l'équipe (`/atelier/`, réservé au personnel) : appels, préparation, livraison, documents imprimables, caisse du jour, journal. | Modifier une facture. |
+
+Le COD (appels, passages du livreur, remises de caisse) vit dans `apps/livraison` (modèles + `services.py`).
+
+**Parcours carte (K1 → K9).**
+
+```
+K1 Valider (stock réservé 15 min) ─► K2 client.creer_session(clé = <réf>-<n°>)  (2 s / 5 s, disjoncteur)
+  ─► K3 redirection vers la page de la banque ─► K4 carte saisie chez la banque
+  ─► K5 notification POST signée « t=…,v1=HMAC-SHA256(t.corps) »
+  ─► K6 vérifs : signature (temps constant) → horodatage ±5 min → déjà traité ? → référence → paiement de CETTE commande → montant = total figé → devise TND
+  ─► K7 Validée → Payée : stock consommé, facture émise une fois
+  K8 page de retour : lit seulement (« Vérification en cours », rechargée toutes les 3 s)
+  K9 rapprocher_paiements (interroge la banque) puis expiration ; paiement tardif : réactivée si stock, sinon remboursée
+```
+
+**Pas de transaction ouverte pendant un appel HTTP** : en local, banque et boutique partagent la même base SQLite ; un verrou tenu pendant l'appel bloquerait la banque qui veut écrire.
+
+**Tests sans réseau** : `TEST_RUNNER = apps.noyau.essais.Lanceur` remplace le transport HTTP par un client Django en mémoire. Les vraies vues de la banque et le vrai webhook sont appelés, avec la vraie signature ; on peut simuler une panne ou une notification perdue.
+
+**Documents.** Bon de préparation (sans prix), bon de livraison (montant à encaisser en gros), facture, avoir : des pages HTML A4 avec leur propre feuille `static/atelier/document.css`. Le PDF se fait par « Imprimer → Enregistrer au format PDF » du navigateur : pas de bibliothèque PDF à installer sur le serveur.
+
 ## 5. Production et résilience (Release It!)
 
 | Point | Choix |
 |---|---|
 | Contrôle de santé | `/sante/` exécute `SELECT 1` sur la base. Il renvoie `{"statut": "ok"}` (200) ou `"degrade"` (503), ce que Render utilise pour retirer une instance malade. |
-| Délais réseau | Phase 7 : tout appel vers la passerelle simulée aura un délai de connexion de 2 s et de lecture de 5 s. Une passerelle lente ne doit jamais bloquer un processus du serveur. |
-| Disjoncteur | Phase 7 : après 5 échecs en 60 s, le bouton « Payer par carte » affiche « Paiement par carte momentanément indisponible » et propose le COD (si ≤ 300 TND). Le disjoncteur se referme après 30 s d'essai. |
-| Idempotence | Phase 7 : un webhook rejoué sera sans effet (identifiant d'événement unique). Dès maintenant, la validation d'une commande déjà validée est refusée et journalisée. |
-| Rapprochement | Phase 7 : `manage.py rapprocher_paiements` compare le journal de la passerelle avec les commandes et signale les écarts. |
+| Délais réseau | `apps/noyau/http.py` : connexion 2 s, lecture 5 s, réponse lue jusqu'à 64 Ko, bibliothèque standard. Une passerelle lente ne bloque jamais un processus du serveur plus de 7 s. |
+| Disjoncteur | `apps/paiement/disjoncteur.py`, état dans le cache partagé : 5 échecs en 60 s → ouvert 30 s (la commande carte affiche tout de suite « momentanément indisponible » et coche le COD) → demi-ouvert, un seul essai → refermé ou rouvert. |
+| Idempotence | Une clé par tentative (`DAR-XXXXXX-1`) envoyée à la banque : deux clics = une transaction. Une notification rejouée (même `evenement_id`) est notée « ignorée » et ne change rien. |
+| Rapprochement | `manage.py rapprocher_paiements` (toutes les 5 min) : interroge la banque pour les tentatives sans notification, applique le résultat, puis expire les commandes encore impayées. |
+| Journal des paiements | Une ligne par notification acceptée ou rejetée, motif en code court. Un rejet répond seulement « Requête refusée. » ; 30 rejets en 10 min par IP → 429. |
 | Journaux | Logger `darna` : transitions, refus, factures. Pas de numéro de carte, pas de secret. |
 | Secrets | Lus uniquement dans l'environnement. `DEBUG` vaut `False` par défaut. `SECURE_SSL=True` active HSTS et les cookies sécurisés. |
 

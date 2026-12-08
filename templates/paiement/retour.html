@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load darna %}
+{% block titre %}Paiement de la commande {{ commande.reference }}{% endblock %}
+{% block classe_main %}page page--lecture{% endblock %}
+{% block tete %}{% if etat == "verification" %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+{% block contenu %}
+{% if etat == "verification" %}
+  <p class="tampon">Vérification</p>
+  <h1 class="titre-page">Vérification en cours</h1>
+  <p class="texte-long" role="status">La banque nous confirme le paiement de {{ commande.total_ttc|tnd }}. Cette page se met à jour toute seule&nbsp;; ne payez pas une deuxième fois.</p>
+{% elif etat == "refusee" %}
+  <p class="tampon tampon--alerte">Refusée</p>
+  <h1 class="titre-page">La banque a refusé la carte.</h1>
+  <p class="texte-long">Rien n'a été débité. Vos coffrets restent réservés{% if minutes_restantes is not None %} encore {% accord minutes_restantes "minute" "minutes" %}{% endif %}&nbsp;: essayez une autre carte{% if cod_possible %}, ou payez en espèces à la livraison{% endif %}.</p>
+{% elif etat == "non_payee" %}
+  <p class="tampon">À payer</p>
+  <h1 class="titre-page">Le paiement n'a pas été fait.</h1>
+  <p class="texte-long">Vous êtes revenu sans payer. Vos coffrets restent réservés{% if minutes_restantes is not None %} encore {% accord minutes_restantes "minute" "minutes" %}{% endif %}.</p>
+{% else %}
+  <p class="tampon">À payer</p>
+  <h1 class="titre-page">Il reste à payer {{ commande.total_ttc|tnd }}.</h1>
+  <p class="texte-long">Vos coffrets restent réservés{% if minutes_restantes is not None %} encore {% accord minutes_restantes "minute" "minutes" %}{% endif %}.</p>
+{% endif %}
+<p>Référence&nbsp;: <span class="reference">{{ commande.reference }}</span></p>
+
+{% if etat != "verification" %}
+<div class="actions-paiement">
+  <form method="post" action="{% url 'paiement:payer' commande.reference %}">{% csrf_token %}
+    <button class="bouton bouton--grand" type="submit">{% if etat == "refusee" %}Essayer une autre carte{% else %}Payer {{ commande.total_ttc|tnd }} par carte{% endif %}</button>
+  </form>
+  {% if cod_possible %}
+  <form method="post" action="{% url 'paiement:passer_en_livraison' commande.reference %}">{% csrf_token %}
+    <button class="bouton bouton--secondaire" type="submit">Payer à la livraison</button>
+  </form>
+  {% endif %}
+  <form method="post" action="{% url 'paiement:annuler' commande.reference %}">{% csrf_token %}
+    <button class="lien-bouton" type="submit">Annuler la commande</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

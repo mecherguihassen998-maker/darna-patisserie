@@ -1,8 +1,8 @@
-"""Panier, passage de commande (jusqu'à la validation) et page de confirmation.
+"""Panier, passage de commande et page de confirmation.
 
-Le paiement par carte lui-même (passerelle de test, notification signée)
-arrive en Phase 7 : ici, une commande carte est validée et son stock réservé
-pendant le délai de paiement.
+Paiement par carte : la commande est validée (stock réservé 15 min), puis le client
+part sur la page de la banque (apps.paiement). Si la banque ne répond pas, la commande
+est annulée, le panier rendu, et le paiement à la livraison proposé.
 """
 
 from __future__ import annotations
@@ -20,13 +20,18 @@ from apps.catalogue.models import Produit
 from apps.catalogue.templatetags.darna import accord, tnd
 from apps.catalogue.stock import StockInsuffisant
 from apps.livraison.models import Gouvernorat, ZoneLivraison
+from apps.paiement import client as banque
+from apps.paiement import services as paiement
 
 from . import panier as paniers
 from .etats import ModePaiement, Statut, TransitionRefusee
 from .forms import LivraisonForm
 from .frise import frise
 from .models import Commande
-from .services import ValidationImpossible, regles, valider_commande
+from .services import ValidationImpossible, changer_statut, regles, valider_commande
+
+MESSAGE_CARTE_INDISPONIBLE = ("Le paiement par carte est momentanément indisponible. Votre panier est gardé : "
+                              "vous pouvez payer à la livraison, ou réessayer la carte dans quelques minutes.")
 
 
 def _entier(valeur, defaut: int = 1) -> int:
@@ -117,8 +122,14 @@ def passer_commande(request):
         messages.info(request, "Votre panier est vide : choisissez d'abord un coffret.")
         return redirect("catalogue:liste")
 
-    initial = {"nom_destinataire": request.user.get_full_name(), "telephone": request.user.telephone_lisible or ""}
+    initial = {"nom_destinataire": panier.nom_destinataire or request.user.get_full_name(),
+               "telephone": panier.telephone or request.user.telephone_lisible or "",
+               "gouvernorat": panier.gouvernorat_id, "adresse": panier.adresse}
+    if request.GET.get("mode") in (ModePaiement.COD, ModePaiement.CARTE):
+        initial["mode_paiement"] = request.GET["mode"]
     form = LivraisonForm(request.POST or None, initial=initial)
+    if request.method == "POST" and form.is_valid() and form.cleaned_data["mode_paiement"] == ModePaiement.CARTE and banque.disjoncteur.est_ouvert():
+        form.add_error("mode_paiement", MESSAGE_CARTE_INDISPONIBLE)   # on n'attend même pas la banque
     if request.method == "POST" and form.is_valid():
         donnees = form.cleaned_data
         panier.nom_destinataire, panier.telephone = donnees["nom_destinataire"], donnees["telephone"]
@@ -136,7 +147,19 @@ def passer_commande(request):
             return redirect("comptes:tableau_de_bord")
         else:
             paniers.oublier_panier(request)
-            return redirect("commandes:confirmation", reference=commande.reference)
+            if commande.mode_paiement != ModePaiement.CARTE:
+                return redirect("commandes:confirmation", reference=commande.reference)
+            try:
+                return redirect(paiement.ouvrir_tentative(commande).url_paiement)   # K3 : vers la page de la banque
+            except banque.PasserelleIndisponible:
+                changer_statut(commande.pk, Statut.ANNULEE, acteur="systeme:passerelle", motif="Banque injoignable à l'ouverture du paiement")
+                panier = paniers.restaurer(request, commande)
+                resume = paniers.resumer(panier)
+                donnees = request.POST.copy()
+                donnees["mode_paiement"] = ModePaiement.COD.value   # le plan B est déjà coché
+                form = LivraisonForm(donnees)
+                form.is_valid()
+                form.add_error("mode_paiement", MESSAGE_CARTE_INDISPONIBLE)
 
     gouvernorat = form.cleaned_data.get("gouvernorat") if form.is_bound and hasattr(form, "cleaned_data") else None
     frais = gouvernorat.zone.frais_ttc_millimes if gouvernorat else None

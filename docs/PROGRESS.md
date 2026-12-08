@@ -11,7 +11,7 @@
 | J5 | Catalogue | Phase 4 | ✅ Fait |
 | J6 | Clients et import | Phase 4 | ✅ Fait |
 | J7 | Pages et design | Phases 5 et 6 | ✅ Fait |
-| J8 | Commande et paiement | Phase 7 | ⏳ À faire |
+| J8 | Commande et paiement | Phase 7 | ✅ Fait |
 | J9 | Tests et sécurité | Phase 8 | ⏳ À faire |
 | J10 | Mise en ligne | Phase 9 | ⏳ À faire |
 
@@ -172,3 +172,39 @@
 > **La fluidité.** On n'anime que `transform` et `opacity`, que le navigateur confie à la carte graphique. Sur un écran à 120 Hz, une image doit être prête en 8 ms. Pendant un glissement, on écrit la position directement sur l'élément, sans passer par une variable CSS héritée qui ferait recalculer tous les enfants.
 >
 > **L'accessibilité.** Le tiroir est un vrai `<dialog>` : le focus y entre, Échap le ferme, et le focus revient au bouton « Panier ». Si le système demande moins de mouvement, il n'y a plus ni vol ni glissement, seulement des fondus courts. L'état « Vérification en cours » est annoncé aux lecteurs d'écran, et il n'y a pas de fausse barre de progression : le trait d'encre dit seulement « on travaille ».
+
+---
+
+## Phase 7 — Paiement par carte, paiement à la livraison, factures (J8) · 08/12/2026
+
+**Produit :**
+- une **banque simulée** à part (`apps/passerelle`) avec sa page de paiement, son API protégée par clé et son secret de signature. Cartes de test : 4242 4242 4242 4242 acceptée, 4000 0000 0000 0002 refusée ;
+- le **parcours carte K1 → K9** : validation (stock réservé 15 min), session de paiement avec clé d'idempotence, page de la banque, **notification signée HMAC-SHA256** vérifiée en temps constant, puis référence, paiement, montant et devise ; Payée, stock sorti, facture émise une fois ; page de retour qui ne fait qu'attendre ; rapprochement et expiration ;
+- les **erreurs en français** : « La banque a refusé la carte » (avec « Essayer une autre carte », « Payer à la livraison », « Annuler »), « Le paiement par carte est momentanément indisponible » (panier gardé, COD déjà coché), stock épuisé ;
+- le **parcours COD C1 → C7** dans l'**atelier** (`/atelier/`) : appels datés (3 sans réponse = annulation), bon de préparation, bon de livraison avec le montant à encaisser, passages du livreur (livré, partiel, absent, refus, adresse erronée), facture à l'encaissement, **caisse du jour** avec les écarts ;
+- **factures et avoirs imprimables** (et en PDF par le navigateur), y compris l'avoir partiel ; le client retrouve sa facture depuis sa commande ;
+- le **journal des paiements** (atelier et admin, en lecture seule) et son extrait `docs/JOURNAL_PAIEMENT.md` ;
+- un **score de risque transparent** sur chaque commande COD (bonus) ;
+- 159 tests automatisés, tous verts (45 nouveaux). Captures : `docs/captures/phase7-*.png`.
+
+**Décisions** (valeurs recommandées, prises sans arrêt, voir `docs/REGLES_GROUPE.md`) :
+- une carte refusée laisse la commande **Validée** jusqu'à la fin du délai : on peut réessayer, passer en COD ou annuler ;
+- banque en panne : commande carte annulée, panier rendu, COD proposé ; disjoncteur 5 échecs / 60 s, pause 30 s ;
+- livraison partielle = facture complète + **avoir partiel** ; un écart de caisse ne modifie jamais la facture ;
+- documents en HTML imprimable (PDF par le navigateur) plutôt qu'une bibliothèque PDF côté serveur ;
+- le back-office est une app « atelier » à part de l'admin Django, pour des écrans pensés pour le téléphone et le comptoir.
+
+### Comment l'expliquer au prof
+
+> **Pourquoi une banque à part.** Une vraie boutique ne voit jamais la carte : le client la tape chez la banque. Notre passerelle est une application séparée, avec sa propre page et ses propres secrets. La boutique ne connaît que deux choses : une clé pour lui parler, et un secret pour vérifier ce qu'elle répond. Dans la base de la boutique, il n'y a aucun numéro de carte, et un test le vérifie.
+>
+> **Pourquoi la notification, et pas la page de retour.** Le navigateur du client peut mentir, fermer l'onglet, ou perdre le réseau. Seule la banque, de serveur à serveur, peut dire « payé ». Elle signe son message avec un secret partagé (HMAC-SHA256) et l'heure d'envoi. La boutique recalcule la signature et la compare en temps constant, pour qu'on ne puisse pas la deviner caractère par caractère. Ensuite elle vérifie la référence, que ce paiement appartient bien à cette commande, le montant au millime près et la devise. Si quelque chose cloche, elle note le motif dans le journal mais répond seulement « Requête refusée. » : on n'aide pas un attaquant.
+>
+> **Deux clics, une transaction. Deux notifications, un paiement.** Chaque tentative a une clé d'idempotence (`DAR-XXXXXX-1`). Si le client clique deux fois sur « Payer », la banque reconnaît la clé et renvoie la même session. Si la banque envoie deux fois la même notification, la boutique reconnaît l'identifiant d'événement et ne fait rien la seconde fois : toujours une seule facture.
+>
+> **Quand la banque tombe.** Chaque appel a un délai maximum (2 s pour se connecter, 5 s pour répondre). Après 5 échecs en une minute, un disjoncteur s'ouvre : pendant 30 s on n'appelle plus la banque, et le client voit tout de suite « momentanément indisponible », avec son panier intact et le paiement à la livraison déjà coché. Si une notification se perd, la commande `rapprocher_paiements` demande à la banque où en sont les paiements et rattrape le retard, avant d'expirer les commandes vraiment impayées. Un paiement arrivé après l'expiration réactive la commande s'il reste du stock, sinon il est remboursé.
+>
+> **Le paiement à la livraison.** C'est le mode le plus courant en Tunisie, et le plus risqué : le client peut ne pas répondre, être absent ou refuser le colis. L'atelier note chaque appel avec sa date (3 sans réponse : annulation, le stock revient). Le bon de livraison dit au livreur combien encaisser. La facture n'est émise qu'à l'encaissement. Le soir, la caisse compare ce qui était attendu et ce qui a été remis ; un écart est noté mais la facture ne bouge jamais, parce qu'une facture dit ce qui est dû, pas ce qui est rentré.
+>
+> **Les factures.** Numérotation continue sans trou, TVA calculée ligne par ligne, et jamais de suppression : une annulation ou une livraison partielle donne un avoir, qui crédite sans toucher à la facture.
+
