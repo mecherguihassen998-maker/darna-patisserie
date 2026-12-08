@@ -9,7 +9,7 @@
   <a href="{% url 'catalogue:liste' %}?occasion={{ produit.occasion.slug }}">{{ produit.occasion.nom }}</a>
 </nav>
 <div class="fiche">
-  <figure class="fiche__visuel photo-cadre">
+  <figure class="fiche__visuel photo-cadre" data-ajout-photo>
     {% photo produit.photo alt=produit.nom sizes="(min-width: 768px) 45vw, 100vw" chargement="eager" repli=produit.nom_ar|default:produit.nom repli_ar=produit.nom_ar %}
   </figure>
   <div class="fiche__texte">
@@ -24,13 +24,18 @@
       {% else %}En stock, expédié sous 48 h.{% endif %}
     </p>
     {% if not produit.en_rupture and not jeu %}
-      <form class="fiche__achat" method="post" action="{% url 'commandes:ajouter' produit.sku %}">
+      <form class="fiche__achat" method="post" data-ajout action="{% url 'commandes:ajouter' produit.sku %}">
         {% csrf_token %}
         <div class="champ">
           <label for="quantite">Quantité</label>
-          <input id="quantite" type="number" name="quantite" value="1" min="1" max="{{ quantite_max }}" inputmode="numeric">
+          <div class="pas" data-pas>
+            <button class="pas__bouton" type="button" data-pas-moins hidden><span aria-hidden="true">−</span><span class="visuellement-cache">Un de moins</span></button>
+            <span class="pas__fenetre"><input id="quantite" type="number" name="quantite" value="1" min="1" max="{{ quantite_max }}" inputmode="numeric"></span>
+            <button class="pas__bouton" type="button" data-pas-plus hidden><span aria-hidden="true">+</span><span class="visuellement-cache">Un de plus</span></button>
+          </div>
         </div>
         <button class="bouton bouton--grand" type="submit">Ajouter au panier</button>
+        <p class="fiche__erreur" data-ajout-erreur role="alert" hidden></p>
       </form>
     {% endif %}
     {% if produit.description %}<p class="fiche__description">{{ produit.description }}</p>{% endif %}

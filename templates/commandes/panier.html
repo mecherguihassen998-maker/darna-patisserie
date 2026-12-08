@@ -16,18 +16,22 @@
   <div class="panier">
     <ul class="panier__lignes">
       {% for l in resume.lignes %}
-        <li class="ligne">
+        <li class="ligne" data-ligne>
           <a class="ligne__photo" href="{% url 'catalogue:fiche' l.produit.sku %}" tabindex="-1" aria-hidden="true">{% photo l.produit.photo sizes="88px" largeur=1200 hauteur=1200 repli=l.produit.nom_ar|default:l.produit.nom repli_ar=l.produit.nom_ar %}</a>
           <div>
             <p class="ligne__nom"><a href="{% url 'catalogue:fiche' l.produit.sku %}">{{ l.produit.nom }}</a></p>
             <p class="ligne__unite">{{ l.produit.prix_ttc_millimes|tnd }} l'unité</p>
           </div>
-          <p class="ligne__total">{{ l.total_millimes|tnd }}</p>
+          <p class="ligne__total" data-ligne-total aria-live="polite">{{ l.total_millimes|tnd }}</p>
           <div class="ligne__actions">
-            <form method="post" action="{% url 'commandes:modifier_ligne' l.ligne.pk %}">
+            <form method="post" action="{% url 'commandes:modifier_ligne' l.ligne.pk %}" data-ligne-quantite>
               {% csrf_token %}
               <label for="quantite-{{ l.ligne.pk }}">Quantité</label>
-              <input id="quantite-{{ l.ligne.pk }}" type="number" name="quantite" value="{{ l.quantite }}" min="1" max="{{ l.quantite_max }}" inputmode="numeric">
+              <div class="pas" data-pas>
+                <button class="pas__bouton" type="button" data-pas-moins hidden><span aria-hidden="true">−</span><span class="visuellement-cache">Un de moins</span></button>
+                <span class="pas__fenetre"><input id="quantite-{{ l.ligne.pk }}" type="number" name="quantite" value="{{ l.quantite }}" min="1" max="{{ l.quantite_max }}" inputmode="numeric"></span>
+                <button class="pas__bouton" type="button" data-pas-plus hidden><span aria-hidden="true">+</span><span class="visuellement-cache">Un de plus</span></button>
+              </div>
               <button class="bouton bouton--secondaire ligne__maj" type="submit">Mettre à jour</button>
             </form>
             <form method="post" action="{% url 'commandes:modifier_ligne' l.ligne.pk %}">
@@ -42,7 +46,7 @@
     <aside class="recap" aria-labelledby="titre-recap">
       <h2 id="titre-recap" class="recap__titre">Le compte</h2>
       <dl class="recap__lignes">
-        <dt>{% accord resume.nombre_articles "article" "articles" %}</dt><dd>{{ resume.total_produits_millimes|tnd }}</dd>
+        <dt data-recap-articles>{% accord resume.nombre_articles "article" "articles" %}</dt><dd data-recap-produits aria-live="polite">{{ resume.total_produits_millimes|tnd }}</dd>
         <dt>Livraison</dt><dd>selon le gouvernorat</dd>
         <dt>Timbre fiscal</dt><dd>{{ timbre|tnd }}</dd>
       </dl>

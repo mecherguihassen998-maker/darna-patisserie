@@ -1,5 +1,10 @@
 import "./styles/tokens.css";
 import "./styles/base.css";
+import "./styles/mouvement.css";
+import "./mouvement/tiroir.js";
+import "./mouvement/ajout.js";
+import "./mouvement/pas.js";
+import "./mouvement/commande.js";
 
 // Sur grand écran, le menu est toujours déplié (Firefox ne connaît pas encore ::details-content).
 const menu = document.querySelector(".menu");

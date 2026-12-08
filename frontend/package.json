@@ -8,5 +8,8 @@
   },
   "devDependencies": {
     "vite": "^7.0.0"
+  },
+  "dependencies": {
+    "motion": "^15.0.2"
   }
 }

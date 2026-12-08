@@ -41,7 +41,7 @@ input, textarea, select { caret-color: var(--ink); }
   position: absolute; top: 0; bottom: 0; left: var(--rule-x); width: 2px;
   background: var(--margin); pointer-events: none; z-index: 0;
 }
-body > :not(.marge-rouge) { position: relative; z-index: 1; }
+body > :not(.marge-rouge, .tiroir, .vol-photo) { position: relative; z-index: 1; }
 
 .bandeau-pedagogique {
   margin: 0; padding: var(--s-1) var(--bord); min-height: 32px; display: grid; place-items: center; text-align: center;
@@ -265,17 +265,22 @@ dl.coordonnees dd { margin: 0; overflow-wrap: anywhere; }
   margin: 0; justify-self: center; font: 400 var(--fs-note)/1.4 var(--font-hand); color: var(--margin); rotate: -1.5deg;
 }
 
-/* Entrée signée : l'étiquette s'écrit ligne par ligne, la photo se pose. */
+/* Entrée signée (une fois par visite) : l'étiquette s'écrit ligne par ligne — le titre est le geste principal —,
+   la photo se pose en même temps, le texte et les boutons suivent de près pour rester cliquables vite.
+   Écarts décroissants (0, 110, 200 ms), jamais un métronome. */
 @media (prefers-reduced-motion: no-preference) {
-  .etiquette__ligne dd { animation: ecrire 900ms var(--ease-out) both; }
-  .etiquette__ligne:nth-child(1) dd { animation-delay: 120ms; }
-  .etiquette__ligne:nth-child(2) dd { animation-delay: 380ms; }
-  .etiquette__ligne:nth-child(3) dd { animation-delay: 640ms; animation-duration: 1300ms; }
-  .etiquette__chapo { animation: apparaitre 700ms var(--ease-out) 1100ms both; }
-  .etiquette__actions { animation: apparaitre 700ms var(--ease-out) 1250ms both; }
-  .heros__photo { animation: poser 1000ms var(--ease-out) 300ms both; }
-  .heros__note { animation: ecrire 900ms var(--ease-out) 1400ms both; }
+  .etiquette__ligne dd { animation: ecrire 600ms var(--ease-out) both; }
+  .etiquette__ligne:nth-child(2) dd { animation-delay: 110ms; }
+  .etiquette__ligne:nth-child(3) dd { animation-delay: 200ms; animation-duration: 900ms; }
+  .heros__photo { animation: poser 800ms var(--ease-out) 120ms both; }
+  .etiquette__chapo { animation: apparaitre 500ms var(--ease-out) 420ms both; }
+  .etiquette__actions { animation: apparaitre 500ms var(--ease-out) 480ms both; }
+  .heros__note { animation: fondu 500ms var(--ease-out) 900ms both; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .etiquette__lignes, .heros__photo, .etiquette__chapo, .etiquette__actions, .heros__note { animation: fondu 300ms var(--ease-out) both; }
+}
+@keyframes fondu { from { opacity: 0; } }
 @keyframes ecrire { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -2% -10% 0); } }
 @keyframes apparaitre { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 @keyframes poser { from { opacity: 0; translate: 0 -24px; rotate: 6deg; scale: 1.04; } to { opacity: 1; translate: 0 0; rotate: 2deg; scale: 1; } }

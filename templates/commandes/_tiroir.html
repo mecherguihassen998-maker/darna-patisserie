@@ -1,0 +1,28 @@
+{% load darna %}{% if resume.vide %}
+<div class="tiroir__vide">
+  <p class="vide__note">Cette page du cahier est encore blanche.</p>
+  <a class="bouton" href="{% url 'catalogue:liste' %}">Voir les coffrets</a>
+</div>
+{% else %}
+<ul class="tiroir__lignes">
+  {% for l in resume.lignes %}
+    <li class="tiroir__ligne{% if l.ligne.pk == ajout_id %} tiroir__ligne--ajout{% endif %}">
+      <span class="tiroir__photo" aria-hidden="true">{% photo l.produit.photo sizes="64px" largeur=1200 hauteur=1200 repli=l.produit.nom_ar|default:l.produit.nom repli_ar=l.produit.nom_ar %}</span>
+      <div class="tiroir__texte">
+        <p class="tiroir__nom"><a href="{% url 'catalogue:fiche' l.produit.sku %}">{{ l.produit.nom }}</a></p>
+        <p class="tiroir__qte">{{ l.quantite }} × {{ l.produit.prix_ttc_millimes|tnd }}{% if l.ligne.pk == ajout_id %} <span class="tiroir__note">ajouté à l'instant</span>{% endif %}</p>
+      </div>
+      <p class="tiroir__total">{{ l.total_millimes|tnd }}</p>
+    </li>
+  {% endfor %}
+</ul>
+<dl class="tiroir__compte">
+  <dt>{% accord resume.nombre_articles "article" "articles" %}</dt><dd>{{ resume.total_produits_millimes|tnd }}</dd>
+  <dt>Livraison</dt><dd>de {{ frais_min|tnd }} à {{ frais_max|tnd }}</dd>
+  <dt>Timbre fiscal</dt><dd>{{ timbre|tnd }}</dd>
+</dl>
+<div class="tiroir__actions">
+  <a class="bouton bouton--grand" href="{% url 'commandes:passer_commande' %}">Passer la commande</a>
+  <a class="lien-main" href="{% url 'commandes:panier' %}">Modifier les quantités</a>
+</div>
+{% endif %}

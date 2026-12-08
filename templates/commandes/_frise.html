@@ -1,0 +1,11 @@
+<ol class="frise" aria-label="Suivi de la commande">
+  {% for etape in etapes %}
+    <li class="frise__etape frise__etape--{{ etape.etat }}"{% if etape.etat == "en_cours" %} aria-current="step"{% endif %} style="--i: {{ forloop.counter0 }}">
+      <span class="frise__point" aria-hidden="true"></span>
+      <span class="frise__libelle">{{ etape.libelle }}</span>
+      {% if etape.date %}<time class="frise__date" datetime="{{ etape.date|date:'c' }}">{{ etape.date|date:"j F, H\hi" }}</time>
+      {% elif etape.etat == "en_cours" %}<span class="frise__date">en cours</span>{% endif %}
+      <span class="visuellement-cache">{% if etape.etat == "fait" %}(étape franchie){% elif etape.etat == "a_venir" %}(à venir){% elif etape.etat == "arret" %}(fin du suivi){% endif %}</span>
+    </li>
+  {% endfor %}
+</ol>

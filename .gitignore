@@ -31,3 +31,4 @@ frontend/dist/
 # Photos brutes fournies par l'équipe (sources ; seuls les WebP de static/ sont versionnés)
 /all pics/
 /all pics.zip
+/.playwright-mcp/

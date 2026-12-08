@@ -10,17 +10,21 @@ from __future__ import annotations
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Max, Min
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from apps.catalogue.models import Produit
+from apps.catalogue.templatetags.darna import accord, tnd
 from apps.catalogue.stock import StockInsuffisant
 from apps.livraison.models import Gouvernorat, ZoneLivraison
 
 from . import panier as paniers
 from .etats import ModePaiement, Statut, TransitionRefusee
 from .forms import LivraisonForm
+from .frise import frise
 from .models import Commande
 from .services import ValidationImpossible, regles, valider_commande
 
@@ -32,12 +36,36 @@ def _entier(valeur, defaut: int = 1) -> int:
         return defaut
 
 
+def _veut_json(request) -> bool:
+    """Le script du site demande du JSON ; sans JavaScript, le formulaire reçoit une redirection classique."""
+    return "application/json" in request.headers.get("Accept", "")
+
+
+def _contexte_panier(resume) -> dict:
+    frais = ZoneLivraison.objects.aggregate(min=Min("frais_ttc_millimes"), max=Max("frais_ttc_millimes"))
+    return {"resume": resume, "timbre": regles()["TIMBRE_FISCAL_MILLIMES"], "frais_min": frais["min"] or 0, "frais_max": frais["max"] or 0}
+
+
+def _etat_panier(request, resume, *, ajout_id=None) -> dict:
+    """Ce dont le script a besoin pour mettre la page à jour sans la recharger."""
+    return {
+        "nombre": resume.nombre_articles,
+        "articles": accord(resume.nombre_articles, "article", "articles"),
+        "total_produits": tnd(resume.total_produits_millimes),
+        "vide": resume.vide,
+        "tiroir": render_to_string("commandes/_tiroir.html", {**_contexte_panier(resume), "ajout_id": ajout_id}, request=request),
+    }
+
+
 def voir_panier(request):
     resume = paniers.resumer(paniers.panier_courant(request))
-    frais = ZoneLivraison.objects.aggregate(min=Min("frais_ttc_millimes"), max=Max("frais_ttc_millimes"))
-    return render(request, "commandes/panier.html", {
-        "resume": resume, "timbre": regles()["TIMBRE_FISCAL_MILLIMES"], "frais_min": frais["min"] or 0, "frais_max": frais["max"] or 0,
-    })
+    return render(request, "commandes/panier.html", _contexte_panier(resume))
+
+
+def tiroir(request):
+    """Le contenu du tiroir panier (fragment HTML), ouvert depuis l'en-tête."""
+    resume = paniers.resumer(paniers.panier_courant(request))
+    return render(request, "commandes/_tiroir.html", _contexte_panier(resume))
 
 
 @require_POST
@@ -47,9 +75,15 @@ def ajouter_au_panier(request, sku):
     try:
         ligne = paniers.ajouter(panier, produit, _entier(request.POST.get("quantite")))
     except paniers.AjoutImpossible as refus:
+        if _veut_json(request):
+            return JsonResponse({"ok": False, "message": str(refus)}, status=409)
         messages.error(request, str(refus))
         return redirect("catalogue:fiche", sku=sku)
-    messages.success(request, f"Ajouté au panier : {produit.nom} (quantité {ligne.quantite}).")
+    message = f"Ajouté au panier : {produit.nom} (quantité {ligne.quantite})."
+    if _veut_json(request):
+        etat = _etat_panier(request, paniers.resumer(panier), ajout_id=ligne.pk)
+        return JsonResponse({"ok": True, "message": message, **etat})
+    messages.success(request, message)
     return redirect("commandes:panier")
 
 
@@ -59,6 +93,13 @@ def modifier_ligne(request, ligne_id):
     if panier:
         quantite = 0 if "retirer" in request.POST else _entier(request.POST.get("quantite"), defaut=0)
         paniers.changer_quantite(panier, ligne_id, quantite)
+    if _veut_json(request):
+        resume = paniers.resumer(panier)
+        ligne = next((l for l in resume.lignes if l.ligne.pk == ligne_id), None)
+        return JsonResponse({
+            "ok": True, **_etat_panier(request, resume),
+            "ligne": {"quantite": ligne.quantite, "total": tnd(ligne.total_millimes)} if ligne else None,
+        })
     return redirect("commandes:panier")
 
 
@@ -114,7 +155,7 @@ def confirmation(request, reference):
         reference=reference, client=request.user,
     )
     return render(request, "commandes/confirmation.html", {
-        "commande": commande, "carte": commande.mode_paiement == ModePaiement.CARTE,
+        "commande": commande, "carte": commande.mode_paiement == ModePaiement.CARTE, "etapes": frise(commande),
         "en_attente": commande.statut in (Statut.VALIDEE, Statut.A_CONFIRMER),
         "delai": regles()["CARTE_DELAI_PAIEMENT_MIN"], "url_compte": reverse("comptes:tableau_de_bord"),
     })

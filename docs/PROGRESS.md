@@ -10,7 +10,7 @@
 | J4 | Paramétrage | Phase 3 | ✅ Fait |
 | J5 | Catalogue | Phase 4 | ✅ Fait |
 | J6 | Clients et import | Phase 4 | ✅ Fait |
-| J7 | Pages et design | Phases 5 et 6 | 🟡 Phase 5 faite |
+| J7 | Pages et design | Phases 5 et 6 | ✅ Fait |
 | J8 | Commande et paiement | Phase 7 | ⏳ À faire |
 | J9 | Tests et sécurité | Phase 8 | ⏳ À faire |
 | J10 | Mise en ligne | Phase 9 | ⏳ À faire |
@@ -140,3 +140,35 @@
 > **La sécurité des formulaires.** Chaque formulaire porte le jeton CSRF. Le formulaire de contact est limité à 5 envois par heure et par adresse IP, et un champ piège invisible écarte les robots sans gêner les visiteurs. Nous ne gardons ni l'IP ni le navigateur de l'expéditeur.
 >
 > **L'accessibilité.** Le site a un lien « Aller au contenu ». Les zones cliquables font au moins 44 px, les contrastes respectent le niveau AA, les sous-titres arabes portent `lang="ar"` et `dir="rtl"`, et les animations sont coupées si le système demande moins de mouvement.
+
+---
+
+## Phase 6 — Mouvement et micro-interactions (J7) · 08/12/2026
+
+**Produit :**
+- l'**ajout au panier signé** : la photo du coffret s'envole en arc vers le bouton « Panier », le compteur tourne à l'impact, puis le **tiroir panier** s'ouvre et signale la ligne « ajoutée à l'instant » ;
+- le **tiroir panier** : un panneau sur le côté droit sur grand écran, une feuille qui monte du bas sur mobile. On le ferme avec Échap, le voile, le bouton « Fermer » ou en le faisant glisser. Le lien « Panier » de l'en-tête l'ouvre aussi ;
+- le **sélecteur de quantité − / +** sur la fiche produit et dans le panier : le chiffre défile dans le sens du geste. Dans le panier, les totaux se mettent à jour sans recharger, et une ligne retirée s'efface pendant que les suivantes remontent ;
+- la **commande en trois étapes sur une page** : Destinataire → Livraison → Paiement. Chaque étape se replie en une ligne de résumé avec « Modifier » ;
+- l'état **« Vérification en cours »** du bouton de commande : un trait d'encre indéterminé, et un second clic est bloqué ;
+- la **frise de suivi** sur la page de la commande, avec ses dates. Le trait vert se trace jusqu'à l'étape en cours ;
+- l'**entrée de l'accueil** resserrée : les boutons sont cliquables au bout de 0,5 s au lieu de 1,25 s ;
+- 114 tests automatisés, tous verts (13 nouveaux : réponses JSON, CSRF, tiroir, frise, commande en étapes). Captures : `docs/captures/phase6-*.png`.
+
+**Décisions :**
+- les « moments signés » sont l'entrée de l'accueil, l'envol vers le panier, le sélecteur et la frise ; le reste n'a qu'un retour au clic et au survol ;
+- la bibliothèque est Motion (`animate()`), avec des ressorts plutôt que des durées fixes ;
+- l'ajout au panier suit l'ordre « envol, puis tiroir », et le tiroir se ferme en glissant ;
+- la commande tient sur une seule page en étapes dépliables, et fonctionne aussi sans JavaScript.
+
+### Comment l'expliquer au prof
+
+> **Pourquoi animer.** Chaque animation répond à une question du client. « Mon clic a-t-il marché ? » : le bouton s'enfonce dès qu'on appuie. « Où est parti mon coffret ? » : la photo vole jusqu'au panier. « Où en est ma commande ? » : la frise se trace jusqu'à l'étape en cours. Les gestes répétés (menu, liens) ne sont pas animés : on ne fait pas attendre quelqu'un qui revient.
+>
+> **Des ressorts, pas des durées.** Le tiroir obéit à un ressort. Quand on le lâche, il repart à la vitesse du doigt, et on peut le rattraper en pleine fermeture sans saut. Un geste rapide le ferme même sur une courte distance : on projette la position avec la vitesse (la formule d'Apple), comme le défilement d'un téléphone. Si on tire au-delà du bord ouvert, il résiste comme un élastique.
+>
+> **Le site marche sans JavaScript.** Le script ne fait qu'améliorer des formulaires qui fonctionnent déjà. Il envoie le même POST, avec le même jeton CSRF, en demandant une réponse JSON. Si le réseau échoue, il renvoie le formulaire normalement. Le serveur reste la seule source de vérité : les totaux affichés viennent de sa réponse.
+>
+> **La fluidité.** On n'anime que `transform` et `opacity`, que le navigateur confie à la carte graphique. Sur un écran à 120 Hz, une image doit être prête en 8 ms. Pendant un glissement, on écrit la position directement sur l'élément, sans passer par une variable CSS héritée qui ferait recalculer tous les enfants.
+>
+> **L'accessibilité.** Le tiroir est un vrai `<dialog>` : le focus y entre, Échap le ferme, et le focus revient au bouton « Panier ». Si le système demande moins de mouvement, il n'y a plus ni vol ni glissement, seulement des fondus courts. L'état « Vérification en cours » est annoncé aux lecteurs d'écran, et il n'y a pas de fausse barre de progression : le trait d'encre dit seulement « on travaille ».

@@ -129,6 +129,14 @@ Voir [`IMPORT_CSV.md`](IMPORT_CSV.md). La simulation exécute le vrai code dans 
 - **Pages** (`apps/pages`) : accueil, livraison (lue dans les zones en base), pages légales, contact. `MessageContact` ne garde ni l'IP ni le navigateur ; le formulaire est limité par `Limiteur("contact", 5, 1 h)`.
 - **Photos** : fichiers statiques WebP dans `static/`, produits par `manage.py preparer_photos` (voir [`PHOTOS.md`](PHOTOS.md)). Le tag `{% photo %}` écrit le `srcset` des variantes présentes, ou une étiquette manuscrite si la photo manque.
 
+### 4.11 Mouvement (Phase 6)
+
+- **Amélioration progressive.** Chaque geste animé a un repli sans JavaScript : l'ajout au panier et la modification d'une ligne restent des POST classiques. Le script envoie le même formulaire avec `Accept: application/json` (jeton CSRF compris) et reçoit le compte d'articles, les totaux et le fragment HTML du tiroir (`commandes/_tiroir.html`), rendu par le serveur.
+- **Bibliothèque.** Motion (`motion`, `animate()` et `motionValue`). Les ressorts servent pour tout ce qu'on touche, avec un amortissement critique par défaut et un léger rebond seulement après un geste lancé.
+- **Tiroir.** Un `<dialog>` modal fournit le piège à focus et la touche Échap. Une seule valeur (le décalage en px) pilote la feuille et le voile. Au lâcher, on projette la position avec la vitesse du geste (formule d'Apple), et au-delà du bord ouvert le geste rencontre une résistance élastique.
+- **Frise de suivi** (`apps/commandes/frise.py`). Elle est calculée depuis le statut et le journal des transitions acceptées. Le chemin dépend du mode de paiement, et une commande annulée, expirée ou retournée s'arrête sur une étape « arrêt ».
+- **Coût.** Seuls `transform` et `opacity` s'animent. La hauteur des étapes de commande est la seule exception, comme pour un accordéon. Le module JavaScript passe à 35 Ko compressé avec Motion.
+
 ## 5. Production et résilience (Release It!)
 
 | Point | Choix |

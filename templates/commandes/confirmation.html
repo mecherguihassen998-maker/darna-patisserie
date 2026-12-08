@@ -15,6 +15,11 @@
   <p class="texte-long">Statut&nbsp;: {{ commande.get_statut_display }}.</p>
 {% endif %}
 
+<section class="bloc" aria-labelledby="titre-suivi">
+  <h2 id="titre-suivi" class="titre-bloc">Le suivi</h2>
+  {% include "commandes/_frise.html" %}
+</section>
+
 <section class="bloc" aria-labelledby="titre-detail">
   <h2 id="titre-detail" class="titre-bloc">Le détail</h2>
   <div class="defile">

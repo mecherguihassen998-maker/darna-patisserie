@@ -10,6 +10,7 @@
   <meta property="og:description" content="Coffrets de pâtisseries tunisiennes à offrir, datés à la main.">
   <meta property="og:locale" content="fr_TN">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f7f7f2'/%3E%3Cpath d='M9 0v32' stroke='%23c4302f' stroke-width='2'/%3E%3Ctext x='19' y='24' font-family='cursive' font-size='20' font-weight='700' fill='%231b3fa0' text-anchor='middle'%3ED%3C/text%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add("js")</script>
   {% vite_hmr_client %}{% vite_asset 'src/main.js' %}
 </head>
 <body class="paper-grid {% block classe_body %}{% endblock %}">
@@ -34,7 +35,7 @@
           {% endif %}
         </ul>
       </details>
-      <a class="entete__panier" href="{% url 'commandes:panier' %}">Panier<span class="entete__compte">&nbsp;·&nbsp;{{ panier_nombre }}</span><span class="visuellement-cache"> {% if panier_nombre < 2 %}article{% else %}articles{% endif %}</span></a>
+      <a class="entete__panier" href="{% url 'commandes:panier' %}" data-ouvre-tiroir aria-haspopup="dialog">Panier<span class="entete__compte">&nbsp;·&nbsp;<span class="compteur" data-compteur>{{ panier_nombre }}</span></span><span class="visuellement-cache" data-compteur-libelle> {% if panier_nombre < 2 %}article{% else %}articles{% endif %}</span></a>
     </nav>
   </header>
 
@@ -67,6 +68,17 @@
     </nav>
     <p class="pied__credits">Photographies générées par intelligence artificielle pour ce projet pédagogique.</p>
   </footer>
+  <dialog class="tiroir" id="tiroir" aria-labelledby="tiroir-titre" data-url="{% url 'commandes:tiroir' %}">
+    <div class="tiroir__voile" data-ferme-tiroir></div>
+    <section class="tiroir__feuille">
+      <header class="tiroir__tete" data-poignee>
+        <span class="tiroir__poignee" aria-hidden="true"></span>
+        <h2 id="tiroir-titre" class="tiroir__titre" tabindex="-1">Votre panier</h2>
+        <button type="button" class="tiroir__fermer" data-ferme-tiroir>Fermer</button>
+      </header>
+      <div class="tiroir__contenu" data-tiroir-contenu></div>
+    </section>
+  </dialog>
   {% block scripts %}{% endblock %}
 </body>
 </html>
