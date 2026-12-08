@@ -1,0 +1,46 @@
+# Blueprint Render : un service web. La base PostgreSQL est externe (Neon), sa chaîne de
+# connexion est saisie à la main dans le tableau de bord (sync: false), jamais dans ce fichier.
+services:
+  - type: web
+    name: darna-patisserie
+    runtime: python
+    region: frankfurt
+    plan: free
+    buildCommand: ./deploiement/build.sh
+    # Un processus, plusieurs fils : le cache des limites et le disjoncteur sont en base,
+    # et la boutique peut appeler sa propre passerelle pendant une requête.
+    startCommand: gunicorn darna.wsgi:application --workers 1 --threads 4 --timeout 30 --access-logfile -
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: NODE_VERSION
+        value: "22"
+      - key: DEBUG
+        value: "False"
+      - key: SECURE_SSL
+        value: "True"
+      - key: NOMBRE_PROXYS
+        value: "1"
+      - key: CACHE_URL
+        value: dbcache://darna_cache
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PASSERELLE_CLE_API
+        generateValue: true
+      - key: PASSERELLE_SECRET_WEBHOOK
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: URL_BOUTIQUE
+        sync: false
+      - key: PASSERELLE_URL
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false

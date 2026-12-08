@@ -1,0 +1,2 @@
+# Scripts lancés sous Linux (Render) : toujours LF
+*.sh text eol=lf

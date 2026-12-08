@@ -2,6 +2,7 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
 
+from apps.catalogue.models import Produit
 from apps.catalogue.importation import FichierInvalide, RapportImport, importer_catalogue
 
 
@@ -11,8 +12,14 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("fichier", type=Path)
         parser.add_argument("--appliquer", action="store_true", help="Écrire en base (sinon : simulation)")
+        parser.add_argument("--si-vide", action="store_true",
+                            help="Ne rien faire si le catalogue contient déjà des produits (premier déploiement)")
 
-    def handle(self, fichier: Path, appliquer: bool, **options):
+    def handle(self, fichier: Path, appliquer: bool, si_vide: bool = False, **options):
+        if si_vide and Produit.objects.exists():
+            # À chaque déploiement : ne jamais écraser le stock vendu en ligne avec celui du fichier.
+            self.stdout.write("Catalogue déjà présent : import ignoré.")
+            return
         if not fichier.is_file():
             raise CommandError(f"Fichier introuvable : {fichier}")
         try:
