@@ -1,7 +1,5 @@
 # Product
 
-<!-- impeccable:product-schema 1 -->
-
 ## Platform
 
 web
@@ -16,7 +14,7 @@ Urban Tunisians aged 25–40 (Grand Tunis, Sousse, Sfax), buying on their phone 
 
 ## Product Purpose
 
-Darna Pâtisserie (حلويات دارنا) sells gift boxes of dry Tunisian pastries (baklawa, makroudh, kaak warka, ghraiba, samsa, bjawia) and delivers them to all 24 governorates, paid by card or cash on delivery. Success means the customer arrives somewhere with a gift that does them proud. The site is also a teaching project for the M1 Cybernétique course "Gestion d'un E-commerce", and must meet every rule of the teacher's grading sheets (see MASTER_PROMPT.md).
+Darna Pâtisserie (حلويات دارنا) sells gift boxes of dry Tunisian pastries (baklawa, makroudh, kaak warka, ghraiba, samsa, bjawia) and delivers them to all 24 governorates, paid by card or cash on delivery. Success means the customer arrives somewhere with a gift that does them proud. The site is also a teaching project for the M1 Cybernétique course "Gestion d'un E-commerce", and must meet every rule of the teacher's grading sheets.
 
 ## Positioning
 

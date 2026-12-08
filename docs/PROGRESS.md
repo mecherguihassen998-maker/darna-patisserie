@@ -45,7 +45,7 @@
 
 ## Phase 2 — Direction de design et système de design · 08/12/2026
 
-**Produit :** `PRODUCT.md` (vérité produit), `docs/DESIGN_SYSTEM.md`, `frontend/src/styles/tokens.css` (tokens), le contrat de direction de la page d'accueil (`.impeccable/surfaces/`) et les captures `docs/captures/phase2-*.png`.
+**Produit :** `PRODUCT.md` (vérité produit), `docs/DESIGN_SYSTEM.md`, `frontend/src/styles/tokens.css` (tokens) et les captures `docs/captures/phase2-*.png`.
 
 **Décisions :**
 - Univers : « Le Cahier de Mima ».

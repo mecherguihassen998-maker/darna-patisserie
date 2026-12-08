@@ -19,16 +19,6 @@ staticfiles/
 node_modules/
 frontend/dist/
 
-# Outils
-.taste-skill/
-.impeccable/mocks/
-.impeccable/questions/
-.impeccable/review/
-.impeccable/decision-*.json
-.impeccable/brief-*.md
-.claude/settings.local.json
-
 # Photos brutes fournies par l'équipe (sources ; seuls les WebP de static/ sont versionnés)
 /all pics/
 /all pics.zip
-/.playwright-mcp/

@@ -1,7 +1,7 @@
 # Système de design — Darna Pâtisserie
 
-> Phase 2 du 08/12/2026. Les tokens se trouvent dans `frontend/src/styles/tokens.css` et le contrat de direction dans `.impeccable/surfaces/templates-home-html.md`.
-> Le fichier `DESIGN.md` (format impeccable) sera **généré à la fin de la Phase 5**, à partir du site réellement construit. La méthode impeccable interdit d'écrire ce règlement avant le build, pour qu'il décrive la réalité et non une intention.
+> Phase 2 du 08/12/2026. Les tokens se trouvent dans `frontend/src/styles/tokens.css` et la direction de la page d'accueil est décrite plus bas dans ce document.
+> Le fichier `DESIGN.md` sera **généré à la fin de la Phase 5**, à partir du site réellement construit. On n'écrit pas ce règlement avant le build, pour qu'il décrive la réalité et non une intention.
 
 ## 1. L'univers : « Le Cahier de Mima »
 
@@ -9,7 +9,7 @@ Le site est le **cahier de recettes à carreaux** de Mima Zohra : écrit au styl
 
 - **Pourquoi** : l'univers prolonge directement l'histoire de marque (le carnet numérisé par Salma et Karim) et la preuve (« Cuit le mardi 3. Signé S.B. », écrit à la main). Tout Tunisien a eu ce cahier à l'école.
 - **Ce que nous refusons** : le standard de la catégorie (fond crème, or, serif chic, grande photo plein écran), indiscernable de toutes les maisons de luxe.
-- **Comment il a été choisi** : la méthode impeccable a tiré une direction au sort parmi nos sept candidates tunisiennes (pour casser les automatismes) et l'a confrontée à six « mondes » challengers. Trois directions ont été montrées avec des maquettes : la boîte de pâtisserie, le cahier et les nuits de Ramadan. Vous avez choisi le cahier.
+- **Comment il a été choisi** : j'ai tiré une direction au sort parmi nos sept candidates tunisiennes (pour casser les automatismes) et l'a confrontée à six « mondes » challengers. Trois directions ont été montrées avec des maquettes : la boîte de pâtisserie, le cahier et les nuits de Ramadan. Vous avez choisi le cahier.
 
 ## 2. Typographie
 
