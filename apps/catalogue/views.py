@@ -3,6 +3,8 @@ from django.core.paginator import Paginator
 from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 
+from apps.commandes.panier import quantite_autorisee
+
 from . import donnees_extremes
 from .models import Occasion, Produit, TypePatisserie
 
@@ -47,4 +49,6 @@ def fiche(request, sku):
             raise Http404
     else:
         produit = get_object_or_404(Produit.objects.en_vente(), sku=sku)
-    return render(request, "catalogue/fiche.html", {"produit": produit, "jeu": jeu, "bascule_dev": settings.DEBUG})
+    return render(request, "catalogue/fiche.html", {
+        "produit": produit, "jeu": jeu, "bascule_dev": settings.DEBUG, "quantite_max": quantite_autorisee(produit),
+    })

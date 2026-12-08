@@ -1,34 +1,72 @@
-{% load django_vite %}<!DOCTYPE html>
+{% load django_vite static %}<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titre %}Darna Pâtisserie{% endblock %} · Darna Pâtisserie</title>
-  <meta name="description" content="{% block description %}Pâtisseries tunisiennes sèches en coffrets, livrées dans les 24 gouvernorats.{% endblock %}">
+  <meta name="description" content="{% block description %}Coffrets de pâtisseries tunisiennes sèches, datés à la main et livrés dans les 24 gouvernorats.{% endblock %}">
+  <meta name="theme-color" content="#f7f7f2">
+  <meta property="og:title" content="{% block og_titre %}Darna Pâtisserie · حلويات دارنا{% endblock %}">
+  <meta property="og:description" content="Coffrets de pâtisseries tunisiennes à offrir, datés à la main.">
+  <meta property="og:locale" content="fr_TN">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f7f7f2'/%3E%3Cpath d='M9 0v32' stroke='%23c4302f' stroke-width='2'/%3E%3Ctext x='19' y='24' font-family='cursive' font-size='20' font-weight='700' fill='%231b3fa0' text-anchor='middle'%3ED%3C/text%3E%3C/svg%3E">
   {% vite_hmr_client %}{% vite_asset 'src/main.js' %}
 </head>
-<body class="paper-grid">
+<body class="paper-grid {% block classe_body %}{% endblock %}">
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
-  <p class="bandeau-pedagogique">Site pédagogique — aucun paiement réel</p>
+  <p class="bandeau-pedagogique">Site pédagogique : aucun paiement réel, aucune livraison réelle.</p>
+  <div class="marge-rouge" aria-hidden="true"></div>
+
   <header class="entete">
-    <a class="entete__marque" href="{% url 'accueil' %}">Darna <span lang="ar">دارنا</span></a>
+    <a class="entete__marque" href="{% url 'accueil' %}">Darna<span class="entete__marque-suite"> Pâtisserie</span></a>
     <nav class="entete__nav" aria-label="Navigation principale">
-      <a href="{% url 'catalogue:liste' %}">La boutique</a>
-      {% if user.is_authenticated %}
-        <a href="{% url 'comptes:tableau_de_bord' %}">Mon compte</a>
-        <form method="post" action="{% url 'comptes:deconnexion' %}">{% csrf_token %}<button class="lien-bouton">Se déconnecter</button></form>
-      {% else %}
-        <a href="{% url 'comptes:connexion' %}">Se connecter</a>
-      {% endif %}
+      <details class="menu">
+        <summary class="menu__bouton">Menu</summary>
+        <ul class="menu__liste">
+          <li><a href="{% url 'catalogue:liste' %}"{% if request.resolver_match.app_name == 'catalogue' %} aria-current="page"{% endif %}>Nos coffrets</a></li>
+          <li><a href="{% url 'accueil' %}#occasions">Les occasions</a></li>
+          <li><a href="{% url 'accueil' %}#carnet">Le carnet</a></li>
+          <li><a href="{% url 'pages:livraison' %}"{% if request.resolver_match.url_name == 'livraison' %} aria-current="page"{% endif %}>Livraison</a></li>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'comptes:tableau_de_bord' %}"{% if request.resolver_match.app_name == 'comptes' %} aria-current="page"{% endif %}>Mon compte</a></li>
+          {% else %}
+            <li><a href="{% url 'comptes:connexion' %}">Se connecter</a></li>
+          {% endif %}
+        </ul>
+      </details>
+      <a class="entete__panier" href="{% url 'commandes:panier' %}">Panier<span class="entete__compte">&nbsp;·&nbsp;{{ panier_nombre }}</span><span class="visuellement-cache"> {% if panier_nombre < 2 %}article{% else %}articles{% endif %}</span></a>
     </nav>
   </header>
+
   {% if messages %}
     <div class="messages" role="status">
       {% for message in messages %}<p class="message message--{{ message.tags }}">{{ message }}</p>{% endfor %}
     </div>
   {% endif %}
+
   <main id="contenu" class="{% block classe_main %}page{% endblock %}">
     {% block contenu %}{% endblock %}
   </main>
+
+  <footer class="pied" id="contact">
+    <div class="pied__marque">
+      <p class="pied__nom">Darna Pâtisserie <span lang="ar" dir="rtl">حلويات دارنا</span></p>
+      <p class="pied__ligne">Atelier fictif à Sfax. Un projet du cours « Gestion d'un e-commerce », M1 Cybernétique.</p>
+    </div>
+    <nav class="pied__liens" aria-label="Pied de page">
+      <ul>
+        <li><a href="{% url 'catalogue:liste' %}">Nos coffrets</a></li>
+        <li><a href="{% url 'pages:livraison' %}">Livraison et zones</a></li>
+        <li><a href="{% url 'pages:contact' %}">Nous écrire</a></li>
+      </ul>
+      <ul>
+        <li><a href="{% url 'pages:cgv' %}">Conditions générales de vente</a></li>
+        <li><a href="{% url 'pages:mentions' %}">Mentions légales</a></li>
+        <li><a href="{% url 'pages:confidentialite' %}">Confidentialité</a></li>
+      </ul>
+    </nav>
+    <p class="pied__credits">Photographies générées par intelligence artificielle pour ce projet pédagogique.</p>
+  </footer>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

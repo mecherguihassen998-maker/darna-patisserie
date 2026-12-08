@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load darna %}
+{% block titre %}Commande {{ commande.reference }}{% endblock %}
+{% block classe_main %}page page--lecture{% endblock %}
+{% block contenu %}
+<p class="tampon">{% if carte %}Validée{% else %}Reçue{% endif %}</p>
+<h1 class="titre-page">Merci, votre commande est notée.</h1>
+<p>Référence&nbsp;: <span class="reference">{{ commande.reference }}</span></p>
+
+{% if en_attente and carte %}
+  <p class="texte-long">Votre coffret est réservé pendant {{ delai }} minutes, le temps du paiement par carte. Le paiement en ligne (passerelle bancaire de test) sera branché à l'étape suivante du projet&nbsp;: pour l'instant, la commande s'arrête ici et la réservation expirera d'elle-même.</p>
+{% elif en_attente %}
+  <p class="texte-long">Nous vous appelons au {{ commande.telephone|telephone }} pour confirmer, puis l'atelier prépare le coffret. Vous réglerez {{ commande.total_ttc|tnd }} en espèces au livreur.</p>
+{% else %}
+  <p class="texte-long">Statut&nbsp;: {{ commande.get_statut_display }}.</p>
+{% endif %}
+
+<section class="bloc" aria-labelledby="titre-detail">
+  <h2 id="titre-detail" class="titre-bloc">Le détail</h2>
+  <div class="defile">
+    <table class="tableau">
+      <thead><tr><th scope="col">Coffret</th><th scope="col" class="nombre">Quantité</th><th scope="col" class="nombre">Total TTC</th></tr></thead>
+      <tbody>
+        {% for ligne in commande.lignes.all %}
+          <tr><td>{{ ligne.libelle }}</td><td class="nombre">{{ ligne.quantite }}</td><td class="nombre">{{ ligne.total_ttc|tnd }}</td></tr>
+        {% endfor %}
+        <tr><td>Livraison ({{ commande.gouvernorat.nom }})</td><td></td><td class="nombre">{{ commande.frais_livraison_ttc|tnd }}</td></tr>
+        <tr><td>Timbre fiscal</td><td></td><td class="nombre">{{ commande.timbre_fiscal|tnd }}</td></tr>
+        <tr><th scope="row">Total</th><td></td><td class="nombre"><strong>{{ commande.total_ttc|tnd }}</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Livraison à&nbsp;: {{ commande.nom_destinataire }}, {{ commande.adresse }}, {{ commande.gouvernorat.nom }}.</p>
+</section>
+<p><a class="bouton bouton--secondaire" href="{{ url_compte }}">Suivre mes commandes</a></p>
+{% endblock %}

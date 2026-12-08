@@ -1,0 +1,14 @@
+{% extends "pages/_legal.html" %}
+{% block titre %}Mentions légales{% endblock %}
+{% block titre_page %}Mentions légales{% endblock %}
+{% block prose %}
+<h2>Éditeur du site</h2>
+<p>Darna Pâtisserie est une entreprise fictive, inventée pour un projet étudiant du cours « Gestion d'un e-commerce » (M1 Cybernétique). Elle n'a ni immatriculation au registre du commerce ni matricule fiscal. Le site est publié par l'équipe étudiante du projet.</p>
+<p>Contact : <a href="mailto:contact@darna.example">contact@darna.example</a> ou le <a href="{% url 'pages:contact' %}">formulaire de contact</a>.</p>
+
+<h2>Hébergement</h2>
+<p>Application hébergée par Render Services, Inc. (États-Unis). Base de données PostgreSQL hébergée par Neon, Inc. (États-Unis).</p>
+
+<h2>Contenus</h2>
+<p>Les textes ont été écrits pour le projet. Les photographies sont générées par intelligence artificielle et ne montrent pas de vrais produits. Les noms de personnes (Mima Zohra, Salma, Karim) sont inventés.</p>
+{% endblock %}

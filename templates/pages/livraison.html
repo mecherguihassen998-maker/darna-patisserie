@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load darna %}
+{% block titre %}Livraison et zones{% endblock %}
+{% block classe_main %}page page--lecture{% endblock %}
+{% block contenu %}
+<h1 class="titre-page">Livraison dans les 24 gouvernorats</h1>
+<p class="titre-page__ar" lang="ar" dir="rtl">التوصيل</p>
+<p class="chapo">Le prix de la livraison dépend de la zone du gouvernorat. Il s'ajoute au coffret, avec le timbre fiscal de 1 TND, et vous le voyez avant de valider.</p>
+
+<div class="defile">
+  <table class="tableau">
+    <caption class="visuellement-cache">Frais de livraison par zone</caption>
+    <thead><tr><th scope="col">Zone</th><th scope="col">Gouvernorats</th><th scope="col" class="nombre">Frais TTC</th><th scope="col">À la livraison</th></tr></thead>
+    <tbody>
+      {% for zone in zones %}
+        <tr>
+          <th scope="row">{{ zone.nom }}</th>
+          <td>{% for g in zone.gouvernorats.all %}{{ g.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          <td class="nombre">{{ zone.frais_ttc_millimes|tnd }}</td>
+          <td>{% if zone.cod_autorise %}Possible{% else %}Carte uniquement{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="prose">
+  <h2>Quand arrive le coffret&nbsp;?</h2>
+  <p>L'atelier prépare la commande sous 48 h après sa confirmation, puis le transporteur livre en un à trois jours ouvrés selon la zone. Il appelle le destinataire avant de passer.</p>
+  <h2>Payer à la livraison</h2>
+  <p>Jusqu'à 300 TND par commande, en espèces au livreur. Nous appelons d'abord pour confirmer&nbsp;: sans réponse après trois appels, la commande est annulée et le coffret remis en vente.</p>
+  <h2>Un coffret abîmé&nbsp;?</h2>
+  <p>Photographiez-le à l'ouverture et <a href="{% url 'pages:contact' %}">écrivez-nous</a> avec la référence de commande&nbsp;: nous le remplaçons ou nous le remboursons.</p>
+</div>
+{% endblock %}

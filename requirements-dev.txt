@@ -1,0 +1,2 @@
+# Outils de développement (pas installés en production)
+Pillow>=11

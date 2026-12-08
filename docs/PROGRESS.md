@@ -10,7 +10,7 @@
 | J4 | Paramétrage | Phase 3 | ✅ Fait |
 | J5 | Catalogue | Phase 4 | ✅ Fait |
 | J6 | Clients et import | Phase 4 | ✅ Fait |
-| J7 | Pages et design | Phases 5 et 6 | ⏳ À faire |
+| J7 | Pages et design | Phases 5 et 6 | 🟡 Phase 5 faite |
 | J8 | Commande et paiement | Phase 7 | ⏳ À faire |
 | J9 | Tests et sécurité | Phase 8 | ⏳ À faire |
 | J10 | Mise en ligne | Phase 9 | ⏳ À faire |
@@ -108,3 +108,35 @@
 > **L'import CSV.** La clé unique est le **SKU** : une référence connue met le produit à jour, une nouvelle le crée, et les produits absents du fichier ne sont pas touchés, pour qu'un fichier partiel ne vide pas la boutique. On **simule toujours d'abord**. Le même code tourne dans une transaction qu'on annule à la fin, donc le rapport de simulation est exactement celui du vrai import. Chaque ligne refusée est listée avec toutes ses raisons (occasion inconnue, plus de 3 décimales, stock négatif, SKU en double, formule Excel…), et une ligne fausse n'empêche pas les autres. Le stock du fichier est le stock *compté en atelier* : nous soustrayons ce que des commandes en cours ont déjà réservé, pour ne jamais revendre un coffret promis.
 >
 > **Les comptes.** On se connecte avec son e-mail. Après 5 échecs en 15 minutes, le compte est protégé, même si le mot de passe suivant est bon. Le site répond la même chose que l'adresse existe ou non, pour ne pas révéler qui est client. Le lien « mot de passe oublié » expire au bout de 2 heures et ne sert qu'une fois.
+
+---
+
+## Phase 5 — Pages, panier et commande jusqu'à la validation (J7) · 08/12/2026
+
+**Produit :**
+- la page d'accueil « le cahier de Mima », construite à partir de la maquette approuvée « L'étiquette du cahier » : l'étiquette du cahier en héros, puis une idée par écran (les occasions, la veille de l'Aïd, le carnet, la preuve par la date écrite, les coffrets, les trois gestes, le moment à table, le dernier appel) ;
+- le gabarit commun : bandeau pédagogique, marge rouge du cahier, en-tête avec menu mobile et compteur du panier, pied de page avec les pages légales ;
+- la boutique et la fiche produit restylées, avec le bouton « Ajouter au panier » ;
+- le **panier** : une commande au statut `PANIER` retrouvée par la session, qui survit à la connexion ;
+- la **commande** : destinataire, téléphone, gouvernorat (frais recalculés en direct), adresse, carte ou paiement à la livraison, puis `valider_commande` (stock réservé, totaux figés) et une page de confirmation ;
+- les pages **Livraison et zones**, **CGV**, **Mentions légales**, **Confidentialité** (entreprise fictive, projet pédagogique) et **Nous écrire** (messages rangés dans le back-office) ;
+- la chaîne des photos : `docs/PHOTOS.md` (un prompt par image, 40 images) et la commande `manage.py preparer_photos` (WebP en 1 200, 800 et 480 px, moins de 300 Ko chacun, sans EXIF ni GPS). Tant qu'une photo manque, une étiquette manuscrite la remplace ;
+- 101 tests automatisés, tous verts (25 nouveaux : panier, commande, contact, pages). Captures : `docs/captures/phase5-*.png`.
+
+**Décisions :**
+- les photos sont générées par l'équipe à partir de nos prompts ;
+- la commande va jusqu'à la validation ; le paiement par carte (passerelle de test, notification signée) arrive en Phase 7 ;
+- les pages légales nomment une entreprise fictive, présentée comme un projet de cours ;
+- le formulaire de contact enregistre les messages dans le back-office, sans e-mail.
+
+### Comment l'expliquer au prof
+
+> **Le design.** Tout le site est un cahier d'écolier : papier à carreaux, encre bleue Bic, marge rouge, notes manuscrites (Kalam), arabe en écriture ruq'a (Aref Ruqaa). Le titre principal dit ce qu'on vend (« Coffrets de pâtisseries tunisiennes à offrir »). La promesse « Ne venez plus jamais les mains vides » est écrite sur l'étiquette, en français et en arabe. Il n'y a pas de faux avis clients : la seule preuve est la date de cuisson écrite à la main sur chaque coffret.
+>
+> **Le panier.** Le panier est déjà une commande, au statut `PANIER`. Nous gardons son numéro dans la session. À la connexion, Django change la clé de session pour éviter le vol de session, mais garde son contenu, donc le panier suit le client. On ne peut pas modifier le panier de quelqu'un d'autre, et la quantité est plafonnée au stock disponible et à 20 par ligne.
+>
+> **La validation.** Il faut être connecté. Le serveur recalcule tout et ne fait jamais confiance au navigateur : le total affiché en direct n'est qu'un aperçu. `valider_commande` fige les prix, les frais de la zone et le timbre fiscal, vérifie le plafond du paiement à la livraison (300 TND) puis réserve le stock dans la même transaction. Si un autre client a pris le dernier coffret entre-temps, rien n'est validé et le client voit combien il en reste.
+>
+> **La sécurité des formulaires.** Chaque formulaire porte le jeton CSRF. Le formulaire de contact est limité à 5 envois par heure et par adresse IP, et un champ piège invisible écarte les robots sans gêner les visiteurs. Nous ne gardons ni l'IP ni le navigateur de l'expéditeur.
+>
+> **L'accessibilité.** Le site a un lien « Aller au contenu ». Les zones cliquables font au moins 44 px, les contrastes respectent le niveau AA, les sous-titres arabes portent `lang="ar"` et `dir="rtl"`, et les animations sont coupées si le système demande moins de mouvement.

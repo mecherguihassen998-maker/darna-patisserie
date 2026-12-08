@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load darna %}
+{% block titre %}Votre panier{% endblock %}
+{% block classe_main %}page page--large{% endblock %}
+{% block contenu %}
+<h1 class="titre-page">Votre panier</h1>
+<p class="titre-page__ar" lang="ar" dir="rtl">القفة</p>
+
+{% if resume.vide %}
+  <div class="vide">
+    <p class="vide__note">Cette page du cahier est encore blanche.</p>
+    <p>Choisissez un coffret&nbsp;: il vous attendra ici, même si vous vous connectez entre-temps.</p>
+    <a class="bouton" href="{% url 'catalogue:liste' %}">Voir les coffrets</a>
+  </div>
+{% else %}
+  <div class="panier">
+    <ul class="panier__lignes">
+      {% for l in resume.lignes %}
+        <li class="ligne">
+          <a class="ligne__photo" href="{% url 'catalogue:fiche' l.produit.sku %}" tabindex="-1" aria-hidden="true">{% photo l.produit.photo sizes="88px" largeur=1200 hauteur=1200 repli=l.produit.nom_ar|default:l.produit.nom repli_ar=l.produit.nom_ar %}</a>
+          <div>
+            <p class="ligne__nom"><a href="{% url 'catalogue:fiche' l.produit.sku %}">{{ l.produit.nom }}</a></p>
+            <p class="ligne__unite">{{ l.produit.prix_ttc_millimes|tnd }} l'unité</p>
+          </div>
+          <p class="ligne__total">{{ l.total_millimes|tnd }}</p>
+          <div class="ligne__actions">
+            <form method="post" action="{% url 'commandes:modifier_ligne' l.ligne.pk %}">
+              {% csrf_token %}
+              <label for="quantite-{{ l.ligne.pk }}">Quantité</label>
+              <input id="quantite-{{ l.ligne.pk }}" type="number" name="quantite" value="{{ l.quantite }}" min="1" max="{{ l.quantite_max }}" inputmode="numeric">
+              <button class="bouton bouton--secondaire ligne__maj" type="submit">Mettre à jour</button>
+            </form>
+            <form method="post" action="{% url 'commandes:modifier_ligne' l.ligne.pk %}">
+              {% csrf_token %}
+              <button class="lien-bouton" type="submit" name="retirer" value="1">Retirer<span class="visuellement-cache"> {{ l.produit.nom }}</span></button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <aside class="recap" aria-labelledby="titre-recap">
+      <h2 id="titre-recap" class="recap__titre">Le compte</h2>
+      <dl class="recap__lignes">
+        <dt>{% accord resume.nombre_articles "article" "articles" %}</dt><dd>{{ resume.total_produits_millimes|tnd }}</dd>
+        <dt>Livraison</dt><dd>selon le gouvernorat</dd>
+        <dt>Timbre fiscal</dt><dd>{{ timbre|tnd }}</dd>
+      </dl>
+      <a class="bouton bouton--grand" href="{% url 'commandes:passer_commande' %}">Passer la commande</a>
+      <p class="recap__note">{% if not user.is_authenticated %}Il faut un compte pour commander&nbsp;: vous le créerez à l'étape suivante, votre panier vous suit. {% endif %}Livraison de {{ frais_min|tnd }} à {{ frais_max|tnd }} selon la zone.</p>
+    </aside>
+  </div>
+{% endif %}
+{% endblock %}

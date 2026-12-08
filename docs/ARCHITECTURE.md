@@ -122,6 +122,13 @@ Un paiement arrivé après expiration suit la règle du groupe : réactiver la c
 
 Voir [`IMPORT_CSV.md`](IMPORT_CSV.md). La simulation exécute le vrai code dans une transaction annulée. Le stock importé est le stock *compté* : il est écrit par un `UPDATE … WHERE stock_reserve <= compté`, donc sans écraser une réservation faite au même moment.
 
+### 4.10 Panier, commande et pages publiques (Phase 5)
+
+- **Panier** (`apps/commandes/panier.py`) : une `Commande` au statut `PANIER`. Son identifiant est rangé dans les *données* de session, qui survivent à la rotation de la clé à la connexion. Les prix y sont ceux du moment ; ils ne sont figés qu'à la validation.
+- **Passage de commande** (`apps/commandes/views.py`) : la vue ne fait que traduire le formulaire et appeler `valider_commande`. Les règles métier (plafond COD, zones, stock) restent dans le service, et leurs refus remontent tels quels dans le formulaire.
+- **Pages** (`apps/pages`) : accueil, livraison (lue dans les zones en base), pages légales, contact. `MessageContact` ne garde ni l'IP ni le navigateur ; le formulaire est limité par `Limiteur("contact", 5, 1 h)`.
+- **Photos** : fichiers statiques WebP dans `static/`, produits par `manage.py preparer_photos` (voir [`PHOTOS.md`](PHOTOS.md)). Le tag `{% photo %}` écrit le `srcset` des variantes présentes, ou une étiquette manuscrite si la photo manque.
+
 ## 5. Production et résilience (Release It!)
 
 | Point | Choix |

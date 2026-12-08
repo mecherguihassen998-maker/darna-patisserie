@@ -48,11 +48,13 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django_vite",
     # Contextes métier (voir docs/ARCHITECTURE.md)
+    "apps.noyau",
     "apps.comptes",
     "apps.catalogue",
     "apps.livraison",
     "apps.commandes",
     "apps.facturation",
+    "apps.pages",
 ]
 
 MIDDLEWARE = [
@@ -79,6 +81,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.commandes.contexte.panier",
             ],
         },
     },
@@ -138,7 +141,8 @@ USE_TZ = True
 # --- Fichiers statiques (Vite + WhiteNoise) -----------------------------------
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATICFILES_DIRS = [BASE_DIR / "frontend" / "dist"]
+# frontend/dist : CSS et JS construits par Vite ; static/ : photos des coffrets (WebP, voir docs/PHOTOS.md).
+STATICFILES_DIRS = [BASE_DIR / "frontend" / "dist", BASE_DIR / "static"]
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {

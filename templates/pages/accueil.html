@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% load darna %}
+{% block titre %}Coffrets de pâtisseries tunisiennes à offrir{% endblock %}
+{% block classe_main %}accueil{% endblock %}
+{% block contenu %}
+{# Plan&nbsp;: produit (site-kind other). Héros «&nbsp;L'étiquette du cahier&nbsp;» (maquette approuvée), puis une idée par écran. #}
+
+<section class="heros" aria-labelledby="titre-heros">
+  <div class="etiquette">
+    <dl class="etiquette__lignes">
+      <div class="etiquette__ligne">
+        <dt>Nom</dt>
+        <dd class="etiquette__main">Mima Zohra, Sfax</dd>
+      </div>
+      <div class="etiquette__ligne">
+        <dt>Devise</dt>
+        <dd class="etiquette__main">Ne venez plus jamais les mains vides. <span class="etiquette__ar" lang="ar" dir="rtl">ما تجيش بيدك فارغة</span></dd>
+      </div>
+      <div class="etiquette__ligne etiquette__ligne--titre">
+        <dt>Matière</dt>
+        <dd><h1 id="titre-heros" class="etiquette__titre">Coffrets de pâtisseries tunisiennes à offrir.</h1></dd>
+      </div>
+    </dl>
+    <p class="etiquette__chapo">Baklawa, makroudh, kaak warka&nbsp;: roulés à la main à Sfax, datés au stylo, livrés dans les 24 gouvernorats. Paiement à la livraison possible.</p>
+    <div class="etiquette__actions">
+      <a class="bouton" href="{% url 'catalogue:liste' %}">Composer mon coffret</a>
+      <a class="lien-main" href="#occasions">Trouver le coffret de l'occasion</a>
+    </div>
+  </div>
+  <figure class="photo-scotchee heros__photo">
+    {% photo "maison/heros-coffret.webp" alt="Un coffret ouvert de baklawa et de makroudh, posé sur une nappe brodée." sizes="(min-width: 1024px) 22vw, 80vw" largeur=900 hauteur=1260 chargement="eager" repli="علبة الزيارة" repli_ar=True %}
+  </figure>
+  <p class="heros__note" aria-hidden="true">Cuit le mardi 3. Signé S.B.</p>
+</section>
+
+<section class="section" id="occasions" aria-labelledby="titre-occasions">
+  <div class="section__tete">
+    <h2 id="titre-occasions" class="titre-section">Pour chaque porte où l'on frappe.</h2>
+    <p class="titre-section__ar" lang="ar" dir="rtl">لكل مناسبة</p>
+  </div>
+  <ul class="occasions">
+    {% for occasion in occasions %}
+      <li class="occasion">
+        <a class="occasion__lien" href="{% url 'catalogue:liste' %}?occasion={{ occasion.slug }}">
+          <span class="occasion__photo">{% photo "occasions/"|add:occasion.slug|add:".webp" alt="" sizes="(min-width: 1024px) 16vw, 45vw" largeur=800 hauteur=1000 repli=occasion.nom_ar repli_ar=True %}</span>
+          <span class="occasion__nom">{{ occasion.nom }}</span>
+          <span class="occasion__texte">{{ occasion.accroche }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section section--partage" aria-labelledby="titre-veille">
+  <div class="partage__texte">
+    <h2 id="titre-veille" class="titre-section">La veille de l'Aïd, 21 h.</h2>
+    <p class="titre-section__ar" lang="ar" dir="rtl">ليلة العيد</p>
+    <p class="texte-long">La pâtisserie du quartier n'a plus que des miettes. Il reste la boîte de la station-service, sans date et sans histoire. Demain, vous la poserez sur la table, et tout le monde la reconnaîtra.</p>
+    <p class="note-marge">Il y a plus simple&nbsp;: commandez la veille, ou trois semaines avant. Nos pâtisseries sèches se gardent.</p>
+  </div>
+  <figure class="photo-cadre partage__photo">
+    {% photo "maison/vitrine-vide.webp" alt="Une vitrine de pâtisserie presque vide, le soir, sous une lumière de néon." sizes="(min-width: 1024px) 45vw, 100vw" largeur=1200 hauteur=900 repli="21 h" %}
+  </figure>
+</section>
+
+<section class="section section--carnet" id="carnet" aria-labelledby="titre-carnet">
+  <figure class="photo-scotchee carnet__photo">
+    {% photo "maison/carnet-mima.webp" alt="Un cahier d'écolier à carreaux ouvert, couvert de recettes écrites au stylo bleu." sizes="(min-width: 1024px) 40vw, 100vw" largeur=1200 hauteur=900 repli="كرّاس ميمة" repli_ar=True %}
+  </figure>
+  <div class="carnet__texte">
+    <h2 id="titre-carnet" class="titre-section">Le carnet de Mima Zohra.</h2>
+    <p class="titre-section__ar" lang="ar" dir="rtl">كرّاس ميمة</p>
+    <p class="texte-long">À Sfax, notre grand-mère notait ses recettes dans un cahier d'écolier à carreaux, avec les doses en «&nbsp;verres&nbsp;» et les temps de cuisson «&nbsp;jusqu'à ce que ça sente bon&nbsp;». En 2024, ses petits-enfants Salma et Karim ont tout pesé, tout chronométré, tout refait, jusqu'à retrouver le goût exact de ses makroudh.</p>
+    <p class="texte-long">Un plateau de makroudh demande six heures&nbsp;: pétrir la semoule, fourrer la pâte de dattes, frire, puis plonger dans le miel de thym. Nous prenons ces six heures pour vous.</p>
+    <p class="note-marge note-marge--rouge">«&nbsp;La pâte doit reposer. Toi aussi.&nbsp;» Mima</p>
+  </div>
+</section>
+
+<section class="section section--preuve" aria-labelledby="titre-preuve">
+  <div class="section__tete">
+    <h2 id="titre-preuve" class="titre-section">Lisez le coffret.</h2>
+    <p class="titre-section__ar" lang="ar" dir="rtl">تاريخ الطهي بخط اليد</p>
+    <p class="texte-long">Sur chaque coffret, la date de cuisson et les initiales de celui ou celle qui l'a préparé, écrites à la main. Si nous ne pouvons pas l'écrire, nous ne l'envoyons pas.</p>
+  </div>
+  <div class="preuve">
+    <figure class="photo-cadre preuve__grande">
+      {% photo "maison/couvercle-date.webp" alt="Le couvercle d'un coffret où l'on lit, au stylo : cuit le mardi 3, signé S.B." sizes="(min-width: 1024px) 45vw, 100vw" largeur=1200 hauteur=1200 repli="Cuit le mardi 3. Signé S.B." %}
+    </figure>
+    <ul class="ingredients">
+      <li class="ingredient">
+        <span class="ingredient__photo">{% photo "maison/dattes-kebili.webp" alt="" sizes="(min-width: 1024px) 14vw, 30vw" largeur=800 hauteur=800 repli="تمر" repli_ar=True %}</span>
+        <span>Dattes deglet nour de <strong>Kébili</strong></span>
+      </li>
+      <li class="ingredient">
+        <span class="ingredient__photo">{% photo "maison/amandes-sfax.webp" alt="" sizes="(min-width: 1024px) 14vw, 30vw" largeur=800 hauteur=800 repli="لوز" repli_ar=True %}</span>
+        <span>Amandes de <strong>Sfax</strong></span>
+      </li>
+      <li class="ingredient">
+        <span class="ingredient__photo">{% photo "maison/zhar-nabeul.webp" alt="" sizes="(min-width: 1024px) 14vw, 30vw" largeur=800 hauteur=800 repli="زهر" repli_ar=True %}</span>
+        <span>Eau de fleur d'oranger de <strong>Nabeul</strong></span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+{% if vedettes %}
+<section class="section" aria-labelledby="titre-coffrets">
+  <div class="section__tete section__tete--ligne">
+    <div>
+      <h2 id="titre-coffrets" class="titre-section">Nos coffrets.</h2>
+      <p class="titre-section__ar" lang="ar" dir="rtl">علب الحلويات</p>
+    </div>
+    <a class="lien-main" href="{% url 'catalogue:liste' %}">Voir tous les coffrets</a>
+  </div>
+  <div class="grille-produits grille-produits--vedette">
+    {% for produit in vedettes %}{% include "catalogue/_carte.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section section--etapes" aria-labelledby="titre-etapes">
+  <div class="section__tete">
+    <h2 id="titre-etapes" class="titre-section">Trois gestes, et c'est offert.</h2>
+    <p class="titre-section__ar" lang="ar" dir="rtl">كيفاش تطلب</p>
+  </div>
+  <ol class="etapes">
+    <li class="etape">
+      <span class="etape__photo">{% photo "maison/etape-choisir.webp" alt="" sizes="(min-width: 1024px) 28vw, 100vw" largeur=1200 hauteur=900 repli="١" repli_ar=True %}</span>
+      <h3 class="etape__titre">Choisissez votre coffret</h3>
+      <p>Un coffret prêt à offrir, pour la visite, l'Aïd, des fiançailles ou le bureau.</p>
+    </li>
+    <li class="etape">
+      <span class="etape__photo">{% photo "maison/etape-mot.webp" alt="" sizes="(min-width: 1024px) 28vw, 100vw" largeur=1200 hauteur=900 repli="٢" repli_ar=True %}</span>
+      <h3 class="etape__titre">Ajoutez un mot</h3>
+      <p>Nous l'écrivons à la main sur une carte glissée dans le coffret.</p>
+    </li>
+    <li class="etape">
+      <span class="etape__photo">{% photo "maison/etape-livraison.webp" alt="" sizes="(min-width: 1024px) 28vw, 100vw" largeur=1200 hauteur=900 repli="٣" repli_ar=True %}</span>
+      <h3 class="etape__titre">Nous livrons</h3>
+      <p>Partout en Tunisie. Payez par carte, ou à la livraison jusqu'à 300 TND.</p>
+    </li>
+  </ol>
+  <p class="engagements">Cuit dans la semaine · Coffret scellé · Abîmé à la livraison&nbsp;? Remplacé ou remboursé.</p>
+</section>
+
+<section class="section section--encre" aria-labelledby="titre-moment">
+  <figure class="moment__photo">
+    {% photo "maison/table-famille.webp" alt="Des mains se servent dans un coffret de pâtisseries ouvert au milieu d'une table de famille, avec des verres de thé." sizes="100vw" largeur=1600 hauteur=900 repli="اللحظة" repli_ar=True %}
+  </figure>
+  <div class="moment__texte">
+    <h2 id="titre-moment" class="titre-section">«&nbsp;Vous l'avez pris où&nbsp;?&nbsp;»</h2>
+    <p class="titre-section__ar" lang="ar" dir="rtl">اللحظة</p>
+    <p class="texte-long">Le coffret s'ouvre au milieu de la table. Quelqu'un reconnaît le makroudh de sa propre grand-mère. Ce soir-là, c'est vous qu'on remercie.</p>
+  </div>
+</section>
+
+<section class="section section--appel" aria-labelledby="titre-appel">
+  <h2 id="titre-appel" class="titre-section">La prochaine visite, c'est quand&nbsp;?</h2>
+  <p class="titre-section__ar" lang="ar" dir="rtl">حضّر هديتك</p>
+  <p class="texte-long">Composez le coffret maintenant. Nous nous occupons du reste, jusqu'à la porte.</p>
+  <a class="bouton bouton--grand" href="{% url 'catalogue:liste' %}">Composer mon coffret</a>
+</section>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load darna %}
+{% block titre %}Livraison et paiement{% endblock %}
+{% block classe_main %}page page--large{% endblock %}
+{% block contenu %}
+<h1 class="titre-page">Livraison et paiement</h1>
+<p class="chapo">Dites-nous où porter le coffret. Le livreur appelle le destinataire avant de passer.</p>
+
+<form method="post" class="commande" novalidate>
+  {% csrf_token %}
+  <div>
+    {% include "comptes/_erreurs_formulaire.html" %}
+    <fieldset>
+      <legend>Le destinataire</legend>
+      <div class="grille-champs">
+        {% with champ=form.nom_destinataire %}{% include "comptes/_champ.html" %}{% endwith %}
+        {% with champ=form.telephone %}{% include "comptes/_champ.html" %}{% endwith %}
+        {% with champ=form.gouvernorat %}{% include "comptes/_champ.html" %}{% endwith %}
+        <div class="champ--large">{% with champ=form.adresse %}{% include "comptes/_champ.html" %}{% endwith %}</div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Le paiement</legend>
+      <div class="champ{% if form.mode_paiement.errors %} champ--erreur{% endif %}">
+        <div class="choix">{{ form.mode_paiement }}</div>
+        <p class="champ__aide">À la livraison&nbsp;: jusqu'à {{ plafond_cod|tnd }}, réglé en espèces au livreur. Par carte&nbsp;: vous payez sur la page sécurisée de la banque, nous ne voyons jamais votre numéro de carte.</p>
+        {% for erreur in form.mode_paiement.errors %}<p class="champ__erreur">{{ erreur }}</p>{% endfor %}
+      </div>
+    </fieldset>
+  </div>
+
+  <aside class="recap" aria-labelledby="titre-recap">
+    <h2 id="titre-recap" class="recap__titre">Votre commande</h2>
+    <dl class="recap__lignes">
+      {% for l in resume.lignes %}
+        <dt>{{ l.quantite }} × {{ l.produit.nom }}</dt><dd>{{ l.total_millimes|tnd }}</dd>
+      {% endfor %}
+      <dt>Livraison <span data-zone></span></dt><dd data-frais>{% if frais is not None %}{{ frais|tnd }}{% else %}selon le gouvernorat{% endif %}</dd>
+      <dt>Timbre fiscal</dt><dd>{{ timbre|tnd }}</dd>
+      <dt class="recap__total">Total TTC</dt>
+      <dd class="recap__total" data-total data-produits="{{ resume.total_produits_millimes }}" data-timbre="{{ timbre }}" data-plafond-cod="{{ plafond_cod }}" aria-live="polite">{{ total|tnd }}</dd>
+    </dl>
+    <button class="bouton bouton--grand" type="submit">Valider la commande</button>
+    <p class="recap__note">En validant, vous acceptez les <a href="{% url 'pages:cgv' %}">conditions générales de vente</a>. Le stock est réservé pour vous dès la validation.</p>
+  </aside>
+</form>
+{{ tarifs|json_script:"tarifs-livraison" }}
+{% endblock %}

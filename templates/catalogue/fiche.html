@@ -9,13 +9,9 @@
   <a href="{% url 'catalogue:liste' %}?occasion={{ produit.occasion.slug }}">{{ produit.occasion.nom }}</a>
 </nav>
 <div class="fiche">
-  <div class="fiche__visuel carte__visuel">
-    {% if produit.photo_url %}
-      <img src="{{ produit.photo_url }}" alt="{{ produit.nom }}" width="900" height="900">
-    {% else %}
-      <span class="carte__etiquette"{% if produit.nom_ar %} lang="ar" dir="rtl"{% endif %}>{{ produit.nom_ar|default:produit.nom }}</span>
-    {% endif %}
-  </div>
+  <figure class="fiche__visuel photo-cadre">
+    {% photo produit.photo alt=produit.nom sizes="(min-width: 768px) 45vw, 100vw" chargement="eager" repli=produit.nom_ar|default:produit.nom repli_ar=produit.nom_ar %}
+  </figure>
   <div class="fiche__texte">
     <p class="carte__occasion">{{ produit.occasion.nom }}</p>
     <h1 class="fiche__nom">{{ produit.nom }}</h1>
@@ -27,6 +23,16 @@
       {% elif produit.stock_faible %}Plus que {{ produit.stock }} en stock.
       {% else %}En stock, expédié sous 48 h.{% endif %}
     </p>
+    {% if not produit.en_rupture and not jeu %}
+      <form class="fiche__achat" method="post" action="{% url 'commandes:ajouter' produit.sku %}">
+        {% csrf_token %}
+        <div class="champ">
+          <label for="quantite">Quantité</label>
+          <input id="quantite" type="number" name="quantite" value="1" min="1" max="{{ quantite_max }}" inputmode="numeric">
+        </div>
+        <button class="bouton bouton--grand" type="submit">Ajouter au panier</button>
+      </form>
+    {% endif %}
     {% if produit.description %}<p class="fiche__description">{{ produit.description }}</p>{% endif %}
     <dl class="fiche__details">
       <dt>Poids net</dt><dd>{{ produit.poids_g|poids }}</dd>

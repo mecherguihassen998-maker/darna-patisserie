@@ -1,0 +1,31 @@
+{% extends "pages/_legal.html" %}
+{% block titre %}Conditions générales de vente{% endblock %}
+{% block titre_page %}Conditions générales de vente{% endblock %}
+{% block prose %}
+<h2>1. Qui vend</h2>
+<p>Darna Pâtisserie, atelier fictif à Sfax, créé pour le cours « Gestion d'un e-commerce » (M1 Cybernétique). Aucune vente réelle n'a lieu sur ce site : aucun paiement n'est encaissé, aucun coffret n'est expédié.</p>
+
+<h2>2. Les coffrets et les prix</h2>
+<p>Les prix sont affichés en dinars tunisiens, toutes taxes comprises. Ils incluent la TVA de 7 % sur les pâtisseries. Les frais de livraison (TVA de 19 % incluse) dépendent du gouvernorat et s'affichent avant la validation. Un timbre fiscal de 1,000 TND s'ajoute à chaque commande.</p>
+<p>Chaque coffret porte sa date de cuisson et se conserve le nombre de jours indiqué sur sa fiche, au sec et à l'abri de la chaleur.</p>
+
+<h2>3. La commande</h2>
+<ul>
+  <li>Il faut un compte client pour valider une commande.</li>
+  <li>À la validation, le prix, les frais et le total sont figés, et le stock est réservé pour vous.</li>
+  <li>Paiement par carte : vous avez 15 minutes pour payer sur la page sécurisée de la banque. Passé ce délai, la commande expire et le stock est libéré.</li>
+  <li>Paiement à la livraison : possible jusqu'à 300 TND, dans les zones où il est proposé. Nous appelons pour confirmer ; sans réponse après trois appels, la commande est annulée.</li>
+</ul>
+
+<h2>4. La livraison</h2>
+<p>Préparation sous 48 h après confirmation, puis un à trois jours ouvrés selon la zone. Le détail des zones et des frais est sur la page <a href="{% url 'pages:livraison' %}">Livraison et zones</a>. Après deux tentatives de livraison sans succès, le coffret revient à l'atelier.</p>
+
+<h2>5. Rétractation</h2>
+<p>La loi n° 2000-83 du 9 août 2000 relative aux échanges et au commerce électroniques donne au consommateur dix jours ouvrables pour se rétracter. Elle exclut les produits qui se détériorent ou se périment rapidement : c'est le cas des pâtisseries, une fois livrées.</p>
+
+<h2>6. Coffret abîmé ou erreur</h2>
+<p>Un coffret abîmé à la livraison ou différent de la commande est remplacé ou remboursé. Envoyez une photo et la référence de commande par le <a href="{% url 'pages:contact' %}">formulaire de contact</a>, dans les 48 h qui suivent la livraison.</p>
+
+<h2>7. Remboursement</h2>
+<p>Un paiement par carte est remboursé sur la même carte. Un paiement en espèces est remboursé par virement ou en bon d'achat, au choix du client.</p>
+{% endblock %}

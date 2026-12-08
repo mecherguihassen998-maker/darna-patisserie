@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titre %}Nous écrire{% endblock %}
+{% block classe_main %}page page--etroite{% endblock %}
+{% block contenu %}
+<h1 class="titre-page">Nous écrire</h1>
+<p class="titre-page__ar" lang="ar" dir="rtl">اكتبلنا</p>
+<p class="chapo">Une commande, des fiançailles à préparer, un coffret abîmé&nbsp;: nous répondons par e-mail sous deux jours ouvrés.</p>
+<form method="post" class="formulaire" novalidate>
+  {% csrf_token %}
+  {% include "comptes/_erreurs_formulaire.html" %}
+  {% for champ in form.visible_fields %}
+    {% if champ.name == "site_web" %}
+      <div class="champ--piege" aria-hidden="true">{{ champ.label_tag }}{{ champ }}</div>
+    {% else %}
+      {% include "comptes/_champ.html" %}
+    {% endif %}
+  {% endfor %}
+  <button class="bouton" type="submit">Envoyer le message</button>
+</form>
+<p class="note-marge">Pour un coffret abîmé, joignez la référence de commande&nbsp;: elle commence par DAR.</p>
+{% endblock %}
