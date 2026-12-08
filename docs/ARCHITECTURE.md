@@ -7,7 +7,7 @@ Ce document décrit comment le code est découpé et pourquoi. Chaque règle du 
 | Élément | Choix | Raison |
 |---|---|---|
 | Framework | Django 5.2 LTS | Administration, authentification, CSRF et migrations fournis ; support jusqu'en 2028 |
-| Interactions | HTMX (Phase 5) | Pages rendues côté serveur, sans application JavaScript à maintenir |
+| Interactions | JavaScript sans framework (`fetch`) + Motion, construit par Vite | Pages rendues côté serveur ; quelques fragments HTML chargés à la demande (tiroir du panier). HTMX, prévu en Phase 0, n'a finalement pas été nécessaire : une centaine de lignes de JavaScript suffisaient. |
 | Front | Vite 7 via `django-vite` | CSS et JS versionnés, compilés dans `frontend/dist/` |
 | Fichiers statiques | WhiteNoise | Servis par Django en production, sans serveur séparé |
 | Base de données | SQLite en local, PostgreSQL (Neon) en production | Même code ; seul `DATABASE_URL` change |

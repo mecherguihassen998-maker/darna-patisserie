@@ -98,7 +98,7 @@ Chaque réponse a deux niveaux : **l'essentiel** (30 secondes, à dire tel quel)
 | Jalon | Le choix | Pourquoi |
 |---|---|---|
 | **J1 · Cadrage** | Coffrets cadeaux de pâtisseries tunisiennes sèches, pour qui va offrir (belle-famille, Aïd, fiançailles). Promesse : « Ne venez plus jamais les mains vides ». | On ne se bat pas sur le prix au kilo : on remplace le cadeau qu'on aurait apporté sinon (chocolats, fleurs). Les pâtisseries **sèches** se conservent 15 jours et voyagent dans les 24 gouvernorats. |
-| **J2 · Outil** | Django (+ HTMX, Vite) plutôt qu'un CMS e-commerce. | Le sujet demande de **montrer** les règles (stock réservé, états de commande, signature, factures). Avec Django, chaque règle est du code qu'on peut lire et tester ; dans un CMS, elle serait cachée dans une extension. |
+| **J2 · Outil** | Django (+ JavaScript léger construit par Vite) plutôt qu'un CMS e-commerce. | Le sujet demande de **montrer** les règles (stock réservé, états de commande, signature, factures). Avec Django, chaque règle est du code qu'on peut lire et tester ; dans un CMS, elle serait cachée dans une extension. |
 | **J3 · Installation** | Un projet découpé par métier (catalogue, commandes, paiement, livraison, facturation, atelier), secrets dans `.env`. | Chaque partie a ses règles et ses tests ; on retrouve vite qui fait quoi. Les secrets hors du code dès le premier jour. |
 | **J4 · Paramétrage** | TVA 7 % / 19 %, timbre 1 TND, 3 zones et 24 gouvernorats, règles du groupe en variables. | Ce sont les règles fiscales et logistiques tunisiennes ; les mettre en données (pas en dur) permet de les changer sans toucher au code. |
 | **J5 · Catalogue** | 24 coffrets, SKU unique, prix TTC en millimes, stock disponible + réservé. | Le client tunisien raisonne en TTC ; les millimes évitent les erreurs d'arrondi ; deux colonnes de stock rendent la réservation visible et sûre. |
@@ -117,4 +117,5 @@ Chaque réponse a deux niveaux : **l'essentiel** (30 secondes, à dire tel quel)
 - **« Et si le paiement arrive après l'expiration ? »** La commande est réactivée s'il reste du stock ; sinon le paiement est noté « à rembourser ».
 - **« Pourquoi ne pas supprimer une facture fausse ? »** C'est interdit par la loi et par notre code : on émet un avoir.
 - **« Où sont les mots de passe ? »** Hachés par Django (jamais en clair) ; les secrets de l'application sont dans les variables d'environnement.
+- **« Vous aviez prévu HTMX : où est-il ? »** Nous ne l'avons pas utilisé. Les pages sont rendues par Django ; le seul besoin dynamique (le tiroir du panier, les quantités) tient en quelques lignes de JavaScript avec `fetch`. Ajouter une bibliothèque pour si peu n'apportait rien.
 - **« Que se passe-t-il si on clique deux fois sur Payer ? »** Même clé d'idempotence : la banque renvoie la même session, une seule transaction.
