@@ -9,6 +9,8 @@
     <dt>Téléphone</dt><dd>{{ user.telephone_lisible|default:"—" }}</dd>
   </dl>
   <p><a href="{% url 'comptes:mdp_changer' %}">Modifier mon mot de passe</a></p>
+  {# La déconnexion se fait en POST (avec jeton CSRF) : un simple lien pourrait être déclenché par un autre site. #}
+  <form method="post" action="{% url 'comptes:deconnexion' %}">{% csrf_token %}<button class="lien-bouton" type="submit">Se déconnecter</button></form>
 </section>
 <section class="bloc">
   <h2 class="titre-bloc">Mes commandes</h2>

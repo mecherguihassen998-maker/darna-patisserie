@@ -13,7 +13,7 @@
 | J7 | Pages et design | Phases 5 et 6 | ✅ Fait |
 | J8 | Commande et paiement | Phase 7 | ✅ Fait |
 | J9 | Tests et sécurité | Phase 8 | ✅ Fait |
-| J10 | Mise en ligne | Phase 9 | 🟡 En ligne ; H9, H10 et la restauration Neon à jouer par l'équipe |
+| J10 | Mise en ligne | Phase 9 | ✅ Fait |
 
 ---
 
@@ -250,7 +250,7 @@
 - la **sauvegarde restaurée sur une copie**, répétée en local avec une nouvelle commande `empreinte_donnees` (nombre de lignes par table, total des commandes, numéros de facture) : origine et copie identiques ; la marche à suivre pour la base Neon (branche à un instant passé) est écrite ;
 - le **plan B** : version locale qui fonctionne sans Internet (la banque simulée est sur la même machine), vidéo de 30 s d'un paiement carte (`docs/plan-b/`), captures en ligne `docs/captures/phase9-en-ligne-*.png`.
 
-**Reste à jouer par l'équipe** (demande un compte client sur le site en ligne) : H9 (carte refusée puis acceptée), H10 (paiement à la livraison et atelier), la vérification de H6 dans la console Neon, et la restauration Neon. Les marches à suivre sont dans `HEBERGEMENT.md`.
+**Joués ensuite en ligne (08/12/2026) :** H6 (24 coffrets dans Neon), H9 (carte refusée puis acceptée, DAR-PE95RY), H10 (paiement à la livraison confirmé par l'atelier, DAR-PL8MFE) et la restauration Neon sur la branche `restauration-oral` (copie à 21:00, sans les commandes passées après) : **H1 → H10 tous réussis**. Un défaut trouvé pendant ces tests : pas de bouton « Se déconnecter » visible ; il est ajouté sur la page « Mon compte » (en POST, avec jeton CSRF).
 
 **Décisions** (valeurs recommandées) :
 - Neon plutôt que la base PostgreSQL gratuite de Render, qui expire ; Render plutôt que PythonAnywhere (accès sortant filtré, pas de PostgreSQL gratuit) ;

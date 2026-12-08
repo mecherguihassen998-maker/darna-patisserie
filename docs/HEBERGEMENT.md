@@ -25,7 +25,7 @@ Les intitulés officiels de la fiche n'étant pas joints au projet, les treize �
 
 ## Tests en ligne (H1 → H10)
 
-Joués le 08/12/2026 contre le site en ligne. « OK » = vérifié et noté ici ; « À faire » = demande un compte client sur le site, à jouer par l'équipe (la marche à suivre est donnée).
+Joués le 08/12/2026 contre le site en ligne : **10 sur 10 réussis**.
 
 | # | Test | Résultat attendu | Résultat | Preuve |
 |---|---|---|---|---|
@@ -34,13 +34,13 @@ Joués le 08/12/2026 contre le site en ligne. « OK » = vérifié et noté ici 
 | H3 | DEBUG coupé | Page inexistante = 404 simple, sans trace technique | **OK** | `captures/phase9-en-ligne-404.png` |
 | H4 | En-têtes de sécurité | HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` | **OK** | en-têtes relevés |
 | H5 | CSS, JS, photos et polices servis | 200, compressés, cache long | **OK** (Brotli, `max-age` 10 ans, `immutable`) | `captures/phase9-en-ligne-fiche.png` |
-| H6 | La base est persistante | Les données sont dans Neon, pas sur le disque du serveur : la table `catalogue_produit` de la console Neon (Tables) montre les 24 coffrets, et une commande passée reste après un redéploiement | **Partiel** : catalogue servi en ligne ; vérification dans la console Neon et après redéploiement à faire avec H9 | `captures/phase9-en-ligne-boutique.png` |
+| H6 | La base est persistante | Les données sont dans Neon, pas sur le disque du serveur | **OK** : console Neon, table `catalogue_produit` = 24 lignes ; les commandes DAR-PE95RY et DAR-PL8MFE passées en ligne sont dans `commandes_commande` | `captures/phase9-en-ligne-boutique.png` |
 | H7 | Back-office protégé | `/atelier/` et `/compte/` renvoient vers la connexion ; API de la banque sans clé = 401 | **OK** | `captures/phase9-en-ligne-atelier-connexion.png` |
 | H8 | URL de notification publique et défendue | Une notification non signée reçoit seulement « Requête refusée. » (400) | **OK** | réponse relevée |
-| H9 | Paiement carte en ligne | 4000 0000 0000 0002 refusée, puis 4242 4242 4242 4242 acceptée : commande « Payée », facture émise | **À faire** | référence à noter ici |
-| H10 | Paiement à la livraison en ligne | Commande COD « À confirmer », visible dans `/atelier/`, appel noté, bon de livraison imprimable | **À faire** | référence à noter ici |
+| H9 | Paiement carte en ligne | 4000 0000 0000 0002 refusée, puis 4242 4242 4242 4242 acceptée : commande « Payée », facture émise | **OK** : refus affiché « La banque a refusé la carte », rien débité, coffret réservé encore 14 min, trois choix (autre carte, à la livraison, annuler) ; puis « Merci, c'est payé. » et lien vers la facture | **DAR-PE95RY**, 40,000 TND (32 + 7 de livraison + 1 de timbre) |
+| H10 | Paiement à la livraison en ligne | Commande COD « À confirmer », visible dans `/atelier/`, appel noté, bon de livraison imprimable | **OK** : « À confirmer » → « En préparation » après l'appel « Confirmé » ; bon de livraison « À encaisser en espèces : 26,500 TND » | **DAR-PL8MFE**, 26,500 TND |
 
-**Marche à suivre pour H9 et H10** (5 minutes) : créer un compte client sur le site ; commander un coffret, payer par carte avec la carte refusée puis avec la carte acceptée (date future quelconque, cryptogramme quelconque) ; commander un second coffret en paiement à la livraison ; se connecter à `/atelier/` avec le compte d'administration, ouvrir la commande COD, noter l'appel « confirmé », imprimer le bon de livraison. Noter les deux références dans le tableau.
+**Pour rejouer H9 et H10** (5 minutes) : créer un compte client sur le site ; commander un coffret, payer par carte avec la carte refusée puis avec la carte acceptée (date future quelconque, cryptogramme quelconque) ; commander un second coffret en paiement à la livraison ; se connecter à `/atelier/` avec le compte d'administration, ouvrir la commande COD, noter l'appel « confirmé », imprimer le bon de livraison. 
 
 ## Sauvegarde et restauration sur une copie
 
@@ -74,7 +74,7 @@ Neon garde l'historique des écritures. **Restaurer sur une copie** = créer une
    Si des commandes ont été passées entre l'instant choisi et maintenant, la différence porte uniquement sur elles : c'est la preuve que la copie date bien de l'instant demandé.
 4. Supprimer la branche de restauration une fois la preuve notée.
 
-Résultat en ligne : **à noter ici** (date, nom de la branche, sortie de `diff`).
+**Résultat en ligne (08/12/2026) :** branche **`restauration-oral`**, copie de `main` à **21:00** (heure de Paris). La commande carte DAR-PE95RY a été créée à 21:05 et payée à 21:10 : elle est **absente** de la copie, de même que DAR-PL8MFE ; la commande DAR-JFWEUZ, plus ancienne, y est. La copie contient donc exactement l'état de la base à 21:00 : la restauration à un instant passé fonctionne, sans toucher à la production. La branche est gardée pour la montrer à l'oral.
 
 ## Plan B pour le jour de l'oral
 
@@ -82,6 +82,7 @@ Résultat en ligne : **à noter ici** (date, nom de la branche, sortie de `diff`
 |---|---|
 | Le site dort (offre gratuite) : 50 s d'attente | Ouvrir https://darna-patisserie.onrender.com **2 minutes avant** de passer, puis `/atelier/` une fois connecté. |
 | Render ou Neon en panne, pas de réseau dans la salle | **Version locale** sur l'ordinateur : `.venv\Scripts\activate`, `python manage.py runserver`, http://127.0.0.1:8000. La banque simulée tourne sur la même machine : le paiement carte complet fonctionne sans Internet. Comptes de démonstration et commandes déjà en place dans `db.sqlite3`. |
+| Démonstration du paiement carte en direct | Le remplissage automatique du navigateur peut proposer d'autres numéros dans les champs de carte : taper le numéro à la main et vérifier avant de cliquer sur « Payer ». |
 | L'ordinateur lui-même pose problème | **Vidéo** `docs/plan-b/paiement-carte-local.webm` (30 s) : accueil, fiche d'un coffret, commande, page de la banque, carte 4242…, « Merci, c'est payé ». Et les **captures** : `docs/captures/t00…t18` (chaque test de paiement), `phase7-*`, `phase8-*`, `phase9-en-ligne-*`. |
 | Une question sur un cas qu'on ne peut pas rejouer en direct (banque en panne, rejeu, course au dernier coffret) | Les tests automatiques : `python manage.py test` (168 tests, ~40 s) et `docs/TESTS_PAIEMENT.md`, qui relie chaque cas à son test et à sa capture. |
 

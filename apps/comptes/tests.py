@@ -37,7 +37,13 @@ class InscriptionTests(TestCase):
         self.assertRedirects(reponse, reverse("comptes:tableau_de_bord"))
         client = Utilisateur.objects.get()
         self.assertEqual((client.email, client.telephone), ("ines.bensalah@example.tn", "+21622123456"))
-        self.assertContains(self.client.get(reverse("comptes:tableau_de_bord")), "Bonjour Ines")
+        page = self.client.get(reverse("comptes:tableau_de_bord"))
+        self.assertContains(page, "Bonjour Ines")
+        # La déconnexion est visible depuis le compte, et se fait en POST.
+        self.assertContains(page, f'action="{reverse("comptes:deconnexion")}"')
+        self.assertContains(page, "Se déconnecter")
+        self.assertRedirects(self.client.post(reverse("comptes:deconnexion")), reverse("accueil"))
+        self.assertEqual(self.client.get(reverse("comptes:tableau_de_bord")).status_code, 302)
 
     def test_une_adresse_par_compte_quelle_que_soit_la_casse(self):
         Utilisateur.objects.create_user("ines.bensalah@example.tn", MOT_DE_PASSE)
