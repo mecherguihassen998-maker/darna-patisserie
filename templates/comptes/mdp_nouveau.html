@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titre %}Nouveau mot de passe{% endblock %}
+{% block classe_main %}page page--etroite{% endblock %}
+{% block contenu %}
+<h1 class="titre-page">Nouveau mot de passe</h1>
+{% if validlink %}
+  <form method="post" class="formulaire" novalidate>
+    {% csrf_token %}
+    {% for champ in form %}{% include "comptes/_champ.html" %}{% endfor %}
+    <button class="bouton" type="submit">Enregistrer</button>
+  </form>
+{% else %}
+  <p class="chapo">Ce lien a déjà servi ou a expiré.</p>
+  <p><a class="bouton" href="{% url 'comptes:mdp_oublie' %}">Demander un nouveau lien</a></p>
+{% endif %}
+{% endblock %}

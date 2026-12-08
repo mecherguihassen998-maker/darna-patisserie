@@ -94,3 +94,27 @@ def remettre_en_stock(lignes: Lignes) -> None:
     _exiger_transaction()
     for produit_id, quantite in _regrouper(lignes):
         Produit.objects.filter(pk=produit_id).update(stock=F("stock") + quantite)
+
+
+class InventaireSousReservations(Exception):
+    """Le comptage en atelier est inférieur à ce que des commandes en cours ont déjà réservé."""
+
+    def __init__(self, sku: str, physique: int, reserve: int):
+        self.sku, self.physique, self.reserve = sku, physique, reserve
+        super().__init__(
+            f"stock compté ({physique}) inférieur aux coffrets déjà réservés par des commandes en cours ({reserve})"
+        )
+
+
+def fixer_stock_physique(produit_id: int, physique: int) -> None:
+    """Inventaire (import CSV) : on donne le stock *compté en atelier*, et le disponible devient
+    physique − réservé. Un seul UPDATE conditionnel, donc aucune réservation concurrente n'est écrasée."""
+    _exiger_transaction()
+    if physique < 0:
+        raise ValueError("Le stock compté ne peut pas être négatif.")
+    modifie = Produit.objects.filter(pk=produit_id, stock_reserve__lte=physique).update(
+        stock=physique - F("stock_reserve")
+    )
+    if modifie != 1:
+        produit = Produit.objects.get(pk=produit_id)
+        raise InventaireSousReservations(produit.sku, physique, produit.stock_reserve)

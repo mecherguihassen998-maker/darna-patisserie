@@ -1,0 +1,63 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Accueil</a> ›
+  <a href="{% url 'admin:catalogue_produit_changelist' %}">Produits</a> › Importer un CSV
+</div>
+{% endblock %}
+{% block content %}
+<style>
+  .rapport { margin: 1.5rem 0; max-width: 60rem; }
+  .rapport__bandeau { padding: .75rem 1rem; border-radius: 4px; font-weight: 600; }
+  .rapport__bandeau--simulation { background: #fff4d6; border: 1px solid #e0c060; }
+  .rapport__bandeau--reel { background: #e3f1e6; border: 1px solid #2f6b3a; }
+  .rapport__chiffres { display: flex; gap: 1.5rem; margin: 1rem 0; flex-wrap: wrap; }
+  .rapport__chiffres strong { display: block; font-size: 1.6rem; }
+  .rapport table { width: 100%; }
+  .rapport td ul { margin: 0; padding-left: 1.1rem; }
+</style>
+
+<p>Le fichier met à jour les produits dont le <strong>SKU</strong> existe déjà et crée les autres.
+Les produits absents du fichier ne sont pas modifiés. <strong>Simulez d'abord</strong> : le rapport sera identique, sans rien écrire.</p>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="submit-row">
+    <input type="submit" name="action" value="simuler" class="default" aria-label="Simuler l'import">
+    <input type="submit" name="action" value="importer" aria-label="Importer pour de vrai">
+  </div>
+</form>
+
+{% if rapport %}
+<section class="rapport" aria-live="polite">
+  {% if rapport.simulation %}
+    <p class="rapport__bandeau rapport__bandeau--simulation">Simulation : rien n'a été écrit. Renvoyez le fichier avec « importer » pour l'appliquer.</p>
+  {% else %}
+    <p class="rapport__bandeau rapport__bandeau--reel">Import appliqué.</p>
+  {% endif %}
+  <div class="rapport__chiffres">
+    <div><strong>{{ rapport.lignes_lues }}</strong>lignes lues</div>
+    <div><strong>{{ rapport.crees|length }}</strong>créées</div>
+    <div><strong>{{ rapport.mis_a_jour|length }}</strong>mises à jour</div>
+    <div><strong>{{ rapport.inchanges|length }}</strong>inchangées</div>
+    <div><strong>{{ rapport.rejetees|length }}</strong>rejetées</div>
+  </div>
+  {% if rapport.colonnes_ignorees %}<p>Colonnes ignorées : {{ rapport.colonnes_ignorees|join:", " }}</p>{% endif %}
+  {% if rapport.rejetees %}
+    <h2>Lignes rejetées</h2>
+    <table>
+      <thead><tr><th>Ligne</th><th>SKU</th><th>Raisons</th></tr></thead>
+      <tbody>
+      {% for rejet in rapport.rejetees %}
+        <tr><td>{{ rejet.numero }}</td><td>{{ rejet.sku|default:"(vide)" }}</td>
+            <td><ul>{% for raison in rejet.raisons %}<li>{{ raison }}</li>{% endfor %}</ul></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+  {% if rapport.crees %}<p><strong>Créés :</strong> {{ rapport.crees|join:", " }}</p>{% endif %}
+  {% if rapport.mis_a_jour %}<p><strong>Mis à jour :</strong> {{ rapport.mis_a_jour|join:", " }}</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

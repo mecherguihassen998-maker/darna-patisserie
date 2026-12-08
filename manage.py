@@ -6,6 +6,11 @@ import sys
 
 def main():
     """Run administrative tasks."""
+    # Les montants contiennent une espace fine insécable (1 250,500 TND) : une console Windows
+    # en cp1252 ne sait pas l'afficher. On remplace le caractère au lieu de planter.
+    for flux in (sys.stdout, sys.stderr):
+        if hasattr(flux, "reconfigure"):
+            flux.reconfigure(errors="replace")
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'darna.settings')
     try:
         from django.core.management import execute_from_command_line

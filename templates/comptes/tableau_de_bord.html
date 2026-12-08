@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titre %}Mon compte{% endblock %}
+{% block contenu %}
+<h1 class="titre-page">Bonjour {{ user.first_name|default:user.email }}</h1>
+<section class="bloc">
+  <h2 class="titre-bloc">Mes coordonnées</h2>
+  <dl class="coordonnees">
+    <dt>E-mail</dt><dd>{{ user.email }}</dd>
+    <dt>Téléphone</dt><dd>{{ user.telephone_lisible|default:"—" }}</dd>
+  </dl>
+  <p><a href="{% url 'comptes:mdp_changer' %}">Modifier mon mot de passe</a></p>
+</section>
+<section class="bloc">
+  <h2 class="titre-bloc">Mes commandes</h2>
+  {% if commandes %}
+    <table class="tableau">
+      <thead><tr><th scope="col">Référence</th><th scope="col">Date</th><th scope="col">Statut</th><th scope="col" class="nombre">Total</th></tr></thead>
+      <tbody>
+      {% for commande in commandes %}
+        <tr><td>{{ commande.reference }}</td><td>{{ commande.valide_le|date:"d/m/Y" }}</td><td>{{ commande.get_statut_display }}</td><td class="nombre">{{ commande.total }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Aucune commande pour l'instant. <a href="{% url 'catalogue:liste' %}">Voir les coffrets</a></p>
+  {% endif %}
+</section>
+{% endblock %}

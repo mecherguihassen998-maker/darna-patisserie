@@ -7,8 +7,9 @@ from django.db import close_old_connections, connection
 from django.test import SimpleTestCase, TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
-from apps.catalogue.models import Produit, TauxTVA
+from apps.catalogue.models import Occasion, Produit, TauxTVA
 from apps.catalogue.stock import StockInsuffisant
+from apps.comptes.models import Utilisateur
 from apps.facturation.models import Avoir, Facture
 from apps.livraison.models import Gouvernorat
 
@@ -22,12 +23,20 @@ CARTE, COD = ModePaiement.CARTE, ModePaiement.COD
 # --- Fabriques de test ------------------------------------------------------------------
 
 def fabriquer_produit(sku="coffret-visite", prix=45_000, stock=10):
-    taux = TauxTVA.objects.get(code="patisserie")
-    return Produit.objects.create(sku=sku, nom=sku.replace("-", " ").title(), prix_ttc_millimes=prix, taux_tva=taux, stock=stock)
+    return Produit.objects.create(
+        sku=sku, nom=sku.replace("-", " ").title(), prix_ttc_millimes=prix, stock=stock, poids_g=400,
+        taux_tva=TauxTVA.objects.get(code="patisserie"), occasion=Occasion.objects.get(slug="visite"),
+    )
 
 
-def fabriquer_panier(*lignes, gouvernorat="Tunis"):
+def fabriquer_client(email="ines@example.tn"):
+    client, _ = Utilisateur.objects.get_or_create(email=email, defaults={"first_name": "Ines", "telephone": "+21622123456"})
+    return client
+
+
+def fabriquer_panier(*lignes, gouvernorat="Tunis", client=True):
     commande = Commande.objects.create(
+        client=fabriquer_client() if client else None,
         gouvernorat=Gouvernorat.objects.get(nom=gouvernorat), nom_destinataire="Ines Ben Salah",
         telephone="+216 00 000 000", adresse="Rue de test, Ariana",
     )
@@ -97,6 +106,13 @@ class ValidationTests(TestCase):
             services.valider_commande(panier.pk, COD, acteur="client")
         recharger(cher, panier)
         self.assertEqual((cher.stock_reserve, panier.statut), (0, Statut.PANIER))
+
+    def test_un_compte_est_obligatoire_pour_valider(self):
+        panier = fabriquer_panier((self.coffret, 1), client=False)
+        with self.assertRaisesMessage(services.ValidationImpossible, "Connectez-vous"):
+            services.valider_commande(panier.pk, CARTE, acteur="client")
+        recharger(self.coffret)
+        self.assertEqual(self.coffret.stock_reserve, 0)
 
     def test_panier_vide_refuse(self):
         panier = fabriquer_panier()

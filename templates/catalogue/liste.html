@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load darna %}
+{% block titre %}{% if occasion %}{{ occasion.nom }}{% else %}La boutique{% endif %}{% endblock %}
+{% block classe_main %}page page--large{% endblock %}
+{% block contenu %}
+<header class="entete-page">
+  <p class="surtitre"><span lang="ar" dir="rtl">{% if occasion %}{{ occasion.nom_ar }}{% else %}الحانوت{% endif %}</span></p>
+  <h1 class="titre-page">{% if occasion %}{{ occasion.nom }}{% else %}La boutique{% endif %}</h1>
+  <p class="chapo">{% if occasion %}{{ occasion.accroche }}{% else %}Des coffrets cuits à l'atelier, datés à la main, livrés dans les 24 gouvernorats.{% endif %}</p>
+</header>
+
+<nav class="filtres" aria-label="Filtrer les coffrets">
+  <p class="filtres__titre">Occasion</p>
+  <ul class="filtres__liste">
+    <li><a href="?{% if type_choisi %}type={{ type_choisi.slug }}{% endif %}" {% if not occasion %}aria-current="true"{% endif %}>Toutes</a></li>
+    {% for o in occasions %}
+      <li><a href="?occasion={{ o.slug }}{% if type_choisi %}&amp;type={{ type_choisi.slug }}{% endif %}" {% if o == occasion %}aria-current="true"{% endif %}>{{ o.nom }}</a></li>
+    {% endfor %}
+  </ul>
+  <p class="filtres__titre">Pâtisserie</p>
+  <ul class="filtres__liste">
+    <li><a href="?{% if occasion %}occasion={{ occasion.slug }}{% endif %}" {% if not type_choisi %}aria-current="true"{% endif %}>Toutes</a></li>
+    {% for t in types %}
+      <li><a href="?{% if occasion %}occasion={{ occasion.slug }}&amp;{% endif %}type={{ t.slug }}" {% if t == type_choisi %}aria-current="true"{% endif %}>{{ t.nom }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+
+<p class="compte-resultats" role="status">{% accord page.paginator.count "coffret" "coffrets" %}</p>
+
+{% if page.object_list %}
+  <div class="grille-produits">
+    {% for produit in page.object_list %}{% include "catalogue/_carte.html" %}{% endfor %}
+  </div>
+  {% if page.has_other_pages %}
+    <nav class="pagination" aria-label="Pages">
+      {% if page.has_previous %}<a href="?{{ filtres_url }}page={{ page.previous_page_number }}" rel="prev">← Page précédente</a>{% endif %}
+      <span class="pagination__etat" aria-current="page">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="?{{ filtres_url }}page={{ page.next_page_number }}" rel="next">Page suivante →</a>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="vide">
+    <p class="vide__note">Rien dans cette page du cahier.</p>
+    <p>Aucun coffret ne correspond à ce choix. <a href="{% url 'catalogue:liste' %}">Voir tous les coffrets</a></p>
+  </div>
+{% endif %}
+{% if bascule_dev %}{% include "catalogue/_bascule_donnees.html" %}{% endif %}
+{% endblock %}

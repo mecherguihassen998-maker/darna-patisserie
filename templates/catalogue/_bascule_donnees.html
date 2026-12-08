@@ -1,0 +1,7 @@
+<nav class="bascule-dev" aria-label="Jeu de données (développement uniquement)">
+  <a href="?" {% if not jeu %}aria-current="true"{% endif %}>Démo</a>
+  <a href="?donnees=pire" {% if jeu == "pire" %}aria-current="true"{% endif %}>Pire cas</a>
+  <a href="?donnees=un" {% if jeu == "un" %}aria-current="true"{% endif %}>Un</a>
+  <a href="?donnees=vide" {% if jeu == "vide" %}aria-current="true"{% endif %}>Vide</a>
+  <a href="?donnees=mille" {% if jeu == "mille" %}aria-current="true"{% endif %}>1 000</a>
+</nav>

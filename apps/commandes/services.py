@@ -74,6 +74,8 @@ def valider_commande(commande_id: int, mode: ModePaiement | str, *, acteur: str,
     cible = Statut.VALIDEE if mode is ModePaiement.CARTE else Statut.A_CONFIRMER
     decider(commande.statut, cible, mode)  # lève TransitionRefusee si la commande n'est plus un panier
 
+    if commande.client_id is None:
+        raise ValidationImpossible("Connectez-vous ou créez votre compte pour valider la commande.")
     lignes = list(commande.lignes.select_related("produit__taux_tva").order_by("pk"))
     if not lignes:
         raise ValidationImpossible("Votre panier est vide.")

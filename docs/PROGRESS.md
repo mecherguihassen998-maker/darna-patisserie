@@ -8,8 +8,8 @@
 | — | Direction de design | Phase 2 | ✅ Fait |
 | J3 | Installation | Phase 3 | ✅ Fait |
 | J4 | Paramétrage | Phase 3 | ✅ Fait |
-| J5 | Catalogue | Phase 4 | ⏳ À faire |
-| J6 | Clients et import | Phase 4 | ⏳ À faire |
+| J5 | Catalogue | Phase 4 | ✅ Fait |
+| J6 | Clients et import | Phase 4 | ✅ Fait |
 | J7 | Pages et design | Phases 5 et 6 | ⏳ À faire |
 | J8 | Commande et paiement | Phase 7 | ⏳ À faire |
 | J9 | Tests et sécurité | Phase 8 | ⏳ À faire |
@@ -80,3 +80,31 @@
 > 2. **Statuts contrôlés.** Une seule table liste les transitions permises. Toute autre transition est refusée *et journalisée*.
 > 3. **Stock jamais négatif.** La réservation est une seule requête `UPDATE … WHERE stock >= q`. Entre deux acheteurs du dernier coffret, la base n'en laisse passer qu'un. Une contrainte `CHECK` interdit de toute façon un stock négatif.
 > 4. **Factures sans trou ni doublon.** Le compteur est incrémenté dans la même transaction que la facture : si la facture échoue, le numéro n'est pas consommé. Une facture ne se supprime jamais ; on la corrige par un avoir (série `AV-`).
+
+---
+
+## Phase 4 — Catalogue, stock, clients et import CSV (J5, J6) · 08/12/2026
+
+**Produit :**
+- le catalogue (occasions, types de pâtisserie, fiches complètes) et 24 produits **fictifs** dans `data/demo/catalogue_demo.csv` ;
+- l'import CSV avec simulation et rapport (back-office et commande `importer_catalogue`), documenté dans `docs/IMPORT_CSV.md` ;
+- les comptes clients : inscription, connexion par e-mail, déconnexion, mot de passe oublié, modification du mot de passe et « Mon compte » ;
+- une page boutique filtrable et une fiche produit provisoires (le design définitif arrive en Phase 5) ;
+- 76 tests automatisés, tous verts. Captures avant et après correction : `docs/captures/phase4-*.png`.
+- 7 défauts trouvés avec les données « pire cas » et corrigés : filtres en ligne défilante sur mobile, titre de fiche réduit sur mobile, photo qui reste à l'écran, caractéristiques empilées sur petit écran, nom limité à 3 lignes et accroche à 2 sur la carte, mot arabe aligné avec le titre, pagination par 24.
+
+**Décisions :**
+- catégorie principale par occasion (visite, Aïd, fiançailles et mariages, bureau, heure du thé) et filtre par type de pâtisserie ;
+- 24 produits de démonstration ;
+- à l'import, un SKU connu est mis à jour et les produits absents du fichier ne sont pas touchés ;
+- un compte est obligatoire pour commander.
+
+### Comment l'expliquer au prof
+
+> **J5 — Catalogue.** Nos clients achètent un cadeau *pour une occasion*, pas « une baklawa » : la catégorie principale est donc l'occasion, et le type de pâtisserie sert de filtre. Chaque prix est stocké en millimes et le stock est découpé en deux compteurs, disponible et réservé, que la base interdit de rendre négatifs. Pour éprouver les pages, nous avons créé un jeu de données « pire cas » réaliste : un nom de 120 caractères (la limite du modèle), un prix de 1 999,500 TND, un produit épuisé, un dernier exemplaire, une photo manquante. Nous avons regardé ce qui casse à 320, 768 et 1 440 px avant d'écrire le design définitif.
+>
+> **J6 — Clients et import.**
+>
+> **L'import CSV.** La clé unique est le **SKU** : une référence connue met le produit à jour, une nouvelle le crée, et les produits absents du fichier ne sont pas touchés, pour qu'un fichier partiel ne vide pas la boutique. On **simule toujours d'abord**. Le même code tourne dans une transaction qu'on annule à la fin, donc le rapport de simulation est exactement celui du vrai import. Chaque ligne refusée est listée avec toutes ses raisons (occasion inconnue, plus de 3 décimales, stock négatif, SKU en double, formule Excel…), et une ligne fausse n'empêche pas les autres. Le stock du fichier est le stock *compté en atelier* : nous soustrayons ce que des commandes en cours ont déjà réservé, pour ne jamais revendre un coffret promis.
+>
+> **Les comptes.** On se connecte avec son e-mail. Après 5 échecs en 15 minutes, le compte est protégé, même si le mot de passe suivant est bon. Le site répond la même chose que l'adresse existe ou non, pour ne pas révéler qui est client. Le lien « mot de passe oublié » expire au bout de 2 heures et ne sert qu'une fois.

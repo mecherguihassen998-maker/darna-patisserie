@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titre %}Se connecter{% endblock %}
+{% block classe_main %}page page--etroite{% endblock %}
+{% block contenu %}
+<h1 class="titre-page">Se connecter</h1>
+<p class="chapo">Retrouvez vos commandes et commandez en deux minutes.</p>
+<form method="post" class="formulaire" novalidate>
+  {% csrf_token %}
+  {% include "comptes/_erreurs_formulaire.html" %}
+  {% for champ in form %}{% include "comptes/_champ.html" %}{% endfor %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="bouton" type="submit">Se connecter</button>
+  <p class="formulaire__lien"><a href="{% url 'comptes:mdp_oublie' %}">Mot de passe oublié ?</a></p>
+</form>
+<p class="note-marge">Pas encore de compte ? <a href="{% url 'comptes:inscription' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Créer mon compte</a></p>
+{% endblock %}

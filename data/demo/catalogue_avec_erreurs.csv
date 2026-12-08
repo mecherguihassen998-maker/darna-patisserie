@@ -1,0 +1,11 @@
+sku;nom;occasion;types;prix_ttc;tva;stock_physique;poids_g
+vis-assortiment-12;Le coffret de la visite, 12 pièces;visite;assortiment|baklawa|makroudh|ghraiba|kaber-louz;33,500;patisserie;40;380
+the-kaak-anis-250;Kaak à l'anis;the;kaak-warka;14,000;patisserie;25;250
+the-ghraiba-noisette;Ghraiba à la noisette;the;ghraiba;12,5005;patisserie;10;250
+ram-zlabia-500;Zlabia de Ramadan;ramadan;;18,000;patisserie;20;500
+the-kaak-anis-250;Kaak à l'anis (doublon);the;kaak-warka;14,000;patisserie;25;250
+bur-boite-partage-30;La boîte à partager, 30 pièces;bureau;assortiment;59,000;patisserie;-4;900
+aid-coffret-or;Coffret or;aid;assortiment;45,000;luxe;5;400
+vis-lien-piege;=HYPERLINK("http://exemple.invalid";"Cliquez");visite;;20,000;patisserie;5;200
+;Coffret sans référence;visite;;20,000;patisserie;5;200
+Vis Coffret Majuscules;Coffret;visite;baklava;4500000;patisserie;dix;0

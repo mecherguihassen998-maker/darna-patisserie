@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titre %}Mot de passe oublié{% endblock %}
+{% block classe_main %}page page--etroite{% endblock %}
+{% block contenu %}
+<h1 class="titre-page">Mot de passe oublié</h1>
+<p class="chapo">Indiquez l'adresse de votre compte : nous vous envoyons un lien pour choisir un nouveau mot de passe. Le lien reste valable 2 heures.</p>
+<form method="post" class="formulaire" novalidate>
+  {% csrf_token %}
+  {% for champ in form %}{% include "comptes/_champ.html" %}{% endfor %}
+  <button class="bouton" type="submit">Recevoir le lien</button>
+</form>
+{% endblock %}

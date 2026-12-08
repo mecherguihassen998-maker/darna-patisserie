@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load darna %}
+{% block titre %}{{ produit.nom }}{% endblock %}
+{% block description %}{{ produit.accroche|default:produit.nom }}{% endblock %}
+{% block classe_main %}page page--large{% endblock %}
+{% block contenu %}
+<nav class="fil" aria-label="Fil d'Ariane">
+  <a href="{% url 'catalogue:liste' %}">La boutique</a> ›
+  <a href="{% url 'catalogue:liste' %}?occasion={{ produit.occasion.slug }}">{{ produit.occasion.nom }}</a>
+</nav>
+<div class="fiche">
+  <div class="fiche__visuel carte__visuel">
+    {% if produit.photo_url %}
+      <img src="{{ produit.photo_url }}" alt="{{ produit.nom }}" width="900" height="900">
+    {% else %}
+      <span class="carte__etiquette"{% if produit.nom_ar %} lang="ar" dir="rtl"{% endif %}>{{ produit.nom_ar|default:produit.nom }}</span>
+    {% endif %}
+  </div>
+  <div class="fiche__texte">
+    <p class="carte__occasion">{{ produit.occasion.nom }}</p>
+    <h1 class="fiche__nom">{{ produit.nom }}</h1>
+    {% if produit.nom_ar %}<p class="fiche__nom-ar" lang="ar" dir="rtl">{{ produit.nom_ar }}</p>{% endif %}
+    {% if produit.accroche %}<p class="chapo">{{ produit.accroche }}</p>{% endif %}
+    <p class="fiche__prix">{{ produit.prix_ttc_millimes|tnd }} <span class="fiche__ttc">TTC</span></p>
+    <p class="fiche__stock{% if produit.en_rupture %} fiche__stock--epuise{% endif %}">
+      {% if produit.en_rupture %}Épuisé pour l'instant : l'atelier en recuit chaque semaine.
+      {% elif produit.stock_faible %}Plus que {{ produit.stock }} en stock.
+      {% else %}En stock, expédié sous 48 h.{% endif %}
+    </p>
+    {% if produit.description %}<p class="fiche__description">{{ produit.description }}</p>{% endif %}
+    <dl class="fiche__details">
+      <dt>Poids net</dt><dd>{{ produit.poids_g|poids }}</dd>
+      {% if produit.nb_pieces %}<dt>Pièces</dt><dd>{{ produit.nb_pieces }}</dd>{% endif %}
+      <dt>Conservation</dt><dd>{% accord produit.conservation_jours "jour" "jours" %} au sec, à l'abri de la chaleur</dd>
+      {% if produit.ingredients %}<dt>Ingrédients</dt><dd>{{ produit.ingredients }}</dd>{% endif %}
+      <dt>Allergènes</dt><dd>{{ produit.allergenes|default:"Demandez-nous la liste avant de commander." }}</dd>
+    </dl>
+    {% with types=produit.types.all %}{% if types %}
+      <ul class="etiquettes" aria-label="Pâtisseries dans ce coffret">
+        {% for t in types %}<li><a href="{% url 'catalogue:liste' %}?type={{ t.slug }}">{{ t.nom }}</a></li>{% endfor %}
+      </ul>
+    {% endif %}{% endwith %}
+  </div>
+</div>
+{% if bascule_dev %}{% include "catalogue/_bascule_donnees.html" %}{% endif %}
+{% endblock %}

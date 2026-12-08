@@ -1,0 +1,12 @@
+{% autoescape off %}Bonjour {{ user.first_name|default:"" }},
+
+Vous avez demandé à changer le mot de passe de votre compte Darna Pâtisserie.
+Choisissez-en un nouveau ici (lien valable 2 heures, utilisable une seule fois) :
+
+{{ protocol }}://{{ domain }}{% url 'comptes:mdp_nouveau' uidb64=uid token=token %}
+
+Si ce n'est pas vous, ignorez ce message : votre mot de passe actuel reste valable.
+
+L'équipe Darna
+(Site pédagogique : aucun paiement réel)
+{% endautoescape %}

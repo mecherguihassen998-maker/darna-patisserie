@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titre %}Créer mon compte{% endblock %}
+{% block classe_main %}page page--etroite{% endblock %}
+{% block contenu %}
+<h1 class="titre-page">Créer mon compte</h1>
+<p class="chapo">Un compte suffit pour commander, suivre la livraison et retrouver vos factures.</p>
+<form method="post" class="formulaire" novalidate>
+  {% csrf_token %}
+  {% include "comptes/_erreurs_formulaire.html" %}
+  {% for champ in form %}{% include "comptes/_champ.html" %}{% endfor %}
+  <input type="hidden" name="next" value="{{ request.GET.next }}">
+  <button class="bouton" type="submit">Créer mon compte</button>
+</form>
+<p class="note-marge">Déjà client ? <a href="{% url 'comptes:connexion' %}">Se connecter</a></p>
+{% endblock %}

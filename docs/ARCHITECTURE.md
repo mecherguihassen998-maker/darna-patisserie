@@ -29,6 +29,8 @@ flowchart LR
     commandes --> catalogue
     commandes --> livraison
     commandes --> noyau
+    comptes["comptes<br/>(Utilisateur)"]
+    commandes --> comptes
     facturation --> commandes
     facturation --> noyau
 ```
@@ -36,7 +38,8 @@ flowchart LR
 | Contexte | Responsabilité | Ne sait rien de |
 |---|---|---|
 | `noyau` | Argent en millimes, calcul de TVA. Python pur, aucun import Django. | Tout le reste |
-| `catalogue` | Produits, taux de TVA, opérations de stock atomiques | Commandes, factures |
+| `comptes` | Utilisateur (connexion par e-mail), inscription, mot de passe oublié, limitation des essais | Le catalogue, les commandes |
+| `catalogue` | Produits, occasions, types, taux de TVA, opérations de stock atomiques, import CSV | Commandes, factures |
 | `livraison` | Zones tarifaires (7 / 9 / 12 TND), 24 gouvernorats, COD autorisé ou non | Commandes |
 | `commandes` | Panier, validation, machine à états, journal des transitions | Le détail des factures (il appelle un service) |
 | `facturation` | Numérotation continue, factures, avoirs | Le paiement |
@@ -105,6 +108,19 @@ Une commande carte expire 15 minutes après validation. Deux mécanismes :
 - `expirer_si_echue()` à chaque lecture, au cas où la tâche planifiée tarde.
 
 Un paiement arrivé après expiration suit la règle du groupe : réactiver la commande si le stock existe encore, sinon passer en *Remboursée*.
+
+### 4.8 Comptes clients (Phase 4)
+
+- **Compte obligatoire pour valider une commande** (décision du groupe) : `valider_commande` refuse une commande sans client. Le panier, lui, peut être rempli sans être connecté.
+- **Connexion par e-mail.** Le modèle `Utilisateur` remplace le nom d'utilisateur par l'adresse e-mail, unique sans tenir compte de la casse (contrainte en base sur `LOWER(email)`).
+- **Téléphone normalisé** en `+216XXXXXXXX`, pour que le livreur et l'équipe COD appellent toujours le bon numéro et pour repérer les commandes répétées.
+- **Limitation des essais** (`apps/comptes/limitation.py`) : 5 échecs par compte et 20 par adresse IP sur 15 minutes, et 5 demandes de mot de passe oublié par heure et par IP. Les compteurs sont dans le cache, avec des clés hachées : ni l'e-mail ni l'IP n'y apparaissent en clair.
+- **Pas de fuite d'information :** le même message s'affiche que l'adresse existe ou non, à la connexion comme au mot de passe oublié. Le lien de réinitialisation vaut 2 heures et ne sert qu'une fois.
+- **Déconnexion uniquement en POST**, protégée par le jeton CSRF. Après connexion, on ne redirige que vers notre propre site.
+
+### 4.9 Import CSV du catalogue
+
+Voir [`IMPORT_CSV.md`](IMPORT_CSV.md). La simulation exécute le vrai code dans une transaction annulée. Le stock importé est le stock *compté* : il est écrit par un `UPDATE … WHERE stock_reserve <= compté`, donc sans écraser une réservation faite au même moment.
 
 ## 5. Production et résilience (Release It!)
 

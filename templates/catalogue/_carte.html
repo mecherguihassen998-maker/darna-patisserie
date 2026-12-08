@@ -1,0 +1,24 @@
+{% load darna %}
+<article class="carte{% if produit.en_rupture %} carte--epuisee{% endif %}">
+  <a class="carte__lien" href="{% url 'catalogue:fiche' produit.sku %}{% if jeu %}?donnees={{ jeu }}{% endif %}">
+    <div class="carte__visuel">
+      {% if produit.photo_url %}
+        <img src="{{ produit.photo_url }}" alt="" loading="lazy" width="600" height="600">
+      {% else %}
+        <span class="carte__etiquette"{% if produit.nom_ar %} lang="ar" dir="rtl"{% endif %}>{{ produit.nom_ar|default:produit.nom }}</span>
+      {% endif %}
+      {% if produit.en_rupture %}
+        <span class="pastille pastille--epuise">Épuisé</span>
+      {% elif produit.stock_faible %}
+        <span class="pastille">Plus que {{ produit.stock }}</span>
+      {% endif %}
+    </div>
+    <p class="carte__occasion">{{ produit.occasion.nom }}</p>
+    <h2 class="carte__nom" title="{{ produit.nom }}">{{ produit.nom }}</h2>
+    {% if produit.accroche %}<p class="carte__accroche">{{ produit.accroche }}</p>{% endif %}
+    <p class="carte__pied">
+      <span class="carte__prix">{{ produit.prix_ttc_millimes|tnd }}</span>
+      <span class="carte__poids">{{ produit.poids_g|poids }}{% if produit.nb_pieces %} · {% accord produit.nb_pieces "pièce" "pièces" %}{% endif %}</span>
+    </p>
+  </a>
+</article>

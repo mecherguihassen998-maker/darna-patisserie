@@ -23,6 +23,11 @@ class MontantTests(SimpleTestCase):
         with self.assertRaises(MontantInvalide):
             Montant.depuis_dinars("1,2345")
 
+    def test_valeurs_non_finies_refusees(self):
+        for saisie in ("Infinity", "-inf", "NaN"):
+            with self.subTest(saisie=saisie), self.assertRaises(MontantInvalide):
+                Montant.depuis_dinars(saisie)
+
     def test_arithmetique_entiere(self):
         self.assertEqual(Montant(45_000) * 3 + Montant(7_000), Montant(142_000))
 

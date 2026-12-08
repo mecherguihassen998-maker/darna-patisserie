@@ -1,0 +1,29 @@
+from django import template
+
+from apps.noyau.argent import Montant
+
+register = template.Library()
+
+
+@register.filter
+def tnd(millimes) -> str:
+    """12500 -> '12,500 TND'. Jamais tronqué, jamais arrondi."""
+    return Montant(int(millimes)).en_texte()
+
+
+@register.filter
+def poids(grammes) -> str:
+    """380 -> '380 g' ; 1500 -> '1,5 kg' ; 6000 -> '6 kg'."""
+    grammes = int(grammes)
+    if grammes < 1000:
+        return f"{grammes} g"
+    kilos = f"{grammes / 1000:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+    return f"{kilos} kg"
+
+
+@register.simple_tag
+def accord(nombre, singulier, pluriel):
+    """Accord en nombre : '1 coffret', '0 coffret', '2 coffrets' (en français, 0 et 1 sont au singulier)."""
+    nombre = int(nombre)
+    chiffres = f"{nombre:,}".replace(",", " ")  # 1 000 avec une espace fine insécable
+    return f"{chiffres} {singulier if abs(nombre) < 2 else pluriel}"

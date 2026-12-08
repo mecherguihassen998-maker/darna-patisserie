@@ -43,6 +43,8 @@ class Montant:
             dinars = Decimal(texte)
         except InvalidOperation as exc:
             raise MontantInvalide(f"Montant illisible : {valeur!r}") from exc
+        if not dinars.is_finite():
+            raise MontantInvalide(f"Montant illisible : {valeur!r}")
         millimes = dinars * MILLIMES_PAR_DINAR
         if millimes != millimes.to_integral_value():
             raise MontantInvalide(f"Plus de 3 décimales (millimes) : {valeur!r}")

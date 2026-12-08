@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django_vite",
     # Contextes métier (voir docs/ARCHITECTURE.md)
+    "apps.comptes",
     "apps.catalogue",
     "apps.livraison",
     "apps.commandes",
@@ -97,12 +98,36 @@ DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Authentification ---------------------------------------------------------
+# Modèle d'utilisateur maison : connexion par e-mail (apps/comptes).
+AUTH_USER_MODEL = "comptes.Utilisateur"
+LOGIN_URL = "comptes:connexion"
+LOGIN_REDIRECT_URL = "comptes:tableau_de_bord"
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 2  # le lien « mot de passe oublié » vaut 2 heures
+# Nombre de proxys de confiance devant Django (Render : 1). Sert à lire la vraie IP
+# du client pour la limitation des essais de connexion.
+NOMBRE_PROXYS = env.int("NOMBRE_PROXYS", default=0)
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 10}},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+
+# --- E-mails -------------------------------------------------------------------
+# En local, les e-mails s'affichent dans la console (aucun envoi réel).
+_email = env.email_url("EMAIL_URL", default="consolemail://")
+EMAIL_BACKEND = _email["EMAIL_BACKEND"]
+EMAIL_HOST, EMAIL_PORT = _email.get("EMAIL_HOST", ""), _email.get("EMAIL_PORT") or 25
+EMAIL_HOST_USER, EMAIL_HOST_PASSWORD = _email.get("EMAIL_HOST_USER", ""), _email.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = _email.get("EMAIL_USE_TLS", False)
+EMAIL_USE_SSL = _email.get("EMAIL_USE_SSL", False)
+EMAIL_TIMEOUT = 10  # un serveur SMTP lent ne doit pas bloquer la page (Release It!)
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Darna Pâtisserie <bonjour@darna.example>")
+
+# --- Cache (compteurs de limitation des essais) --------------------------------
+# Local : mémoire du processus. Production : base de données partagée par tous
+# les processus (CACHE_URL=dbcache://darna_cache, puis `manage.py createcachetable`).
+CACHES = {"default": env.cache_url("CACHE_URL", default="locmemcache://")}
 
 # --- Langue, fuseau, monnaie ---------------------------------------------------
 LANGUAGE_CODE = "fr"

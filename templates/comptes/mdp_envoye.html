@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block titre %}Vérifiez vos e-mails{% endblock %}
+{% block classe_main %}page page--etroite{% endblock %}
+{% block contenu %}
+<h1 class="titre-page">Vérifiez vos e-mails</h1>
+<p class="chapo">Si un compte existe avec cette adresse, un lien vient de partir. Pensez à regarder dans les courriers indésirables.</p>
+<p><a href="{% url 'comptes:connexion' %}">Retour à la connexion</a></p>
+{% endblock %}
