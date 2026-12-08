@@ -197,6 +197,16 @@ dl.coordonnees dd { margin: 0; overflow-wrap: anywhere; }
 .tableau td { border-bottom: 1px solid var(--grid); padding: var(--s-2); vertical-align: top; }
 .nombre { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .defile { overflow-x: auto; }
+/* Un tableau plus large que l'écran se fond à droite tant qu'il reste des colonnes à voir :
+   le montant, en dernière colonne, ne disparaît plus sans indice. Sans prise en charge des
+   animations liées au défilement, rien ne change. */
+@property --fondu { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll()) {
+  .defile { mask-image: linear-gradient(to left, transparent, #000 var(--fondu)); animation: defile-indice linear both; animation-timeline: scroll(self inline); }
+  @keyframes defile-indice { from { --fondu: 3rem; } 95% { --fondu: 3rem; } to { --fondu: 0px; } }
+}
+.tableau .ref { white-space: nowrap; }
+.tableau .nom-client { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 8rem; }
 
 /* --- Photos : scotchées (le cahier) ou encadrées --------------------------------------- */
 .photo-scotchee, .photo-cadre { margin: 0; position: relative; display: grid; }
@@ -560,7 +570,8 @@ dl.coordonnees dd { margin: 0; overflow-wrap: anywhere; }
 .acteur { color: var(--text-muted); font-size: var(--fs-label); }
 .sous-titre { font: 600 var(--fs-body)/1.3 var(--font-text); margin: var(--s-4) 0 var(--s-2); }
 .sku { color: var(--text-muted); font-size: var(--fs-label); }
-.quantite-atelier { width: 5.5rem; min-height: 40px; text-align: end; font-variant-numeric: tabular-nums; }
+@media (max-width: 40rem) { .tableau .sku { display: none; } }
+.quantite-atelier { width: 3.75rem; min-height: 44px; padding-inline: var(--s-2); text-align: end; font-variant-numeric: tabular-nums; }
 .a-encaisser { font-size: var(--fs-h3); }
 .ecart, .ligne-rejet td { color: var(--margin); }
 .non-livres { border: 1px solid var(--grid); padding: var(--s-3); display: grid; gap: var(--s-2); font-size: var(--fs-small); }

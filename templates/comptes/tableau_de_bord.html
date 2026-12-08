@@ -13,14 +13,14 @@
 <section class="bloc">
   <h2 class="titre-bloc">Mes commandes</h2>
   {% if commandes %}
-    <table class="tableau">
+    <div class="defile"><table class="tableau">
       <thead><tr><th scope="col">Référence</th><th scope="col">Date</th><th scope="col">Statut</th><th scope="col" class="nombre">Total</th></tr></thead>
       <tbody>
       {% for commande in commandes %}
-        <tr><td>{{ commande.reference }}</td><td>{{ commande.valide_le|date:"d/m/Y" }}</td><td>{{ commande.get_statut_display }}</td><td class="nombre">{{ commande.total }}</td></tr>
+        <tr><td><a href="{% url 'commandes:confirmation' commande.reference %}">{{ commande.reference }}</a></td><td>{{ commande.valide_le|date:"d/m/Y" }}</td><td>{{ commande.get_statut_display }}</td><td class="nombre">{{ commande.total }}</td></tr>
       {% endfor %}
       </tbody>
-    </table>
+    </table></div>
   {% else %}
     <p>Aucune commande pour l'instant. <a href="{% url 'catalogue:liste' %}">Voir les coffrets</a></p>
   {% endif %}

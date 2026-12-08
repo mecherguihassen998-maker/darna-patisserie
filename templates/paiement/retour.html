@@ -6,6 +6,7 @@
 {% block contenu %}
 {% if etat == "verification" %}
   <p class="tampon">Vérification</p>
+  <span class="trait-encre trait-encre--page" aria-hidden="true"></span>
   <h1 class="titre-page">Vérification en cours</h1>
   <p class="texte-long" role="status">La banque nous confirme le paiement de {{ commande.total_ttc|tnd }}. Cette page se met à jour toute seule&nbsp;; ne payez pas une deuxième fois.</p>
 {% elif etat == "refusee" %}

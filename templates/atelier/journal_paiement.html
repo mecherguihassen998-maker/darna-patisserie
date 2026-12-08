@@ -12,6 +12,6 @@
     <td>{{ e.recu_le|date:"d/m H:i:s" }}</td><td>{{ e.source }}</td>
     <td>{% if e.reference %}<a href="{% url 'atelier:commande' e.reference %}">{{ e.reference }}</a>{% else %}—{% endif %}</td>
     <td>{{ e.type|default:"—" }}</td><td class="nombre">{% if e.montant is not None %}{{ e.montant|tnd }}{% else %}—{% endif %}</td>
-    <td>{{ e.get_resultat_display }}</td><td><code>{{ e.motif }}</code></td><td>{{ e.statut_commande|default:"—" }}</td></tr>
+    <td>{{ e.get_resultat_display }}</td><td><code>{{ e.motif }}</code></td><td>{{ e.statut_commande_libelle|default:"—" }}</td></tr>
   {% empty %}<tr><td colspan="8">Aucune notification reçue.</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

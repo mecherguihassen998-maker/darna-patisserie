@@ -5,12 +5,12 @@
 {% block contenu %}
 {% if commande.statut == "payee" %}<p class="tampon">Payée</p>
 {% elif commande.statut == "annulee" or commande.statut == "expiree" %}<p class="tampon tampon--alerte">{{ commande.get_statut_display }}</p>
-{% else %}<p class="tampon">{% if carte %}Validée{% else %}Reçue{% endif %}</p>{% endif %}
+{% else %}<p class="tampon">{% if carte %}À payer{% else %}Reçue{% endif %}</p>{% endif %}
 <h1 class="titre-page">{% if commande.statut == "annulee" %}Commande annulée.{% elif commande.statut == "expiree" %}Le délai de paiement est passé.{% elif commande.statut == "payee" %}Merci, c'est payé.{% else %}Merci, votre commande est notée.{% endif %}</h1>
 <p>Référence&nbsp;: <span class="reference">{{ commande.reference }}</span></p>
 
 {% if en_attente and carte %}
-  <p class="texte-long">Votre coffret est réservé {{ delai }} minutes, le temps du paiement. Le paiement se fait sur la page sécurisée de la banque&nbsp;: nous ne voyons jamais votre numéro de carte.</p>
+  <p class="texte-long">Votre coffret est réservé{% if minutes_restantes is not None %} encore {% accord minutes_restantes "minute" "minutes" %}{% else %} {{ delai }} minutes{% endif %}, le temps du paiement. Le paiement se fait sur la page sécurisée de la banque&nbsp;: nous ne voyons jamais votre numéro de carte.</p>
   <div class="actions-paiement">
     <form method="post" action="{% url 'paiement:payer' commande.reference %}">{% csrf_token %}
       <button class="bouton bouton--grand" type="submit">Payer {{ commande.total_ttc|tnd }} par carte</button>

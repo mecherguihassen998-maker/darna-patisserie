@@ -34,7 +34,7 @@ class Command(BaseCommand):
             montant = str(Montant(e.montant)) if e.montant is not None else "—"
             lignes.append(
                 f"| {timezone.localtime(e.recu_le):%d/%m %H:%M:%S} | {e.source} | `{e.evenement_id or '—'}` | {e.reference or '—'} "
-                f"| {e.type or '—'} | {montant} | {e.get_resultat_display()} | `{e.motif}` | {e.statut_commande or '—'} |"
+                f"| {e.type or '—'} | {montant} | {e.get_resultat_display()} | `{e.motif}` | {e.statut_commande_libelle or '—'} |"
             )
         lignes += [
             "",

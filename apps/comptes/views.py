@@ -91,5 +91,10 @@ class ChangerMotDePasseView(auth.PasswordChangeView):
 
 @login_required
 def tableau_de_bord(request):
+    from django.utils import timezone
+
+    from apps.commandes.services import expirer_si_echue
+    for echue in request.user.commandes.filter(statut=Statut.VALIDEE, expire_le__lte=timezone.now()):
+        expirer_si_echue(echue)  # vérification paresseuse à la lecture
     commandes = request.user.commandes.exclude(statut=Statut.PANIER).order_by("-valide_le")
     return render(request, "comptes/tableau_de_bord.html", {"commandes": commandes})

@@ -6,8 +6,8 @@
     <tbody>
       {% for c in liste %}
         <tr>
-          <td><a href="{% url 'atelier:commande' c.reference %}">{{ c.reference }}</a></td>
-          <td>{{ c.nom_destinataire }}</td>
+          <td class="ref"><a href="{% url 'atelier:commande' c.reference %}">{{ c.reference }}</a></td>
+          <td><span class="nom-client" title="{{ c.nom_destinataire }}">{{ c.nom_destinataire }}</span></td>
           <td>{{ c.gouvernorat.nom }}</td>
           <td>{{ c.get_mode_paiement_display }}</td>
           <td class="nombre">{{ c.total_ttc|tnd }}</td>

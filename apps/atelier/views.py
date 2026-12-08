@@ -147,7 +147,7 @@ def bon_preparation(request, reference):
 
 @staff_member_required
 def bon_livraison(request, reference):
-    objet = get_object_or_404(Commande, reference=reference, statut__in=[Statut.EN_PREPARATION, Statut.EXPEDIEE])
+    objet = get_object_or_404(Commande, reference=reference, statut__in=[Statut.EN_PREPARATION, Statut.EXPEDIEE, Statut.LIVREE, Statut.RETOURNEE])
     return _document(request, "bon_livraison", objet, a_encaisser=livraison.montant_a_encaisser(objet))
 
 

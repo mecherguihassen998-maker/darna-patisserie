@@ -70,5 +70,13 @@ class JournalPaiement(models.Model):
         verbose_name = "entrée du journal des paiements"
         verbose_name_plural = "journal des paiements"
 
+    @property
+    def statut_commande_libelle(self) -> str:
+        from apps.commandes.etats import LIBELLES, Statut
+        try:
+            return LIBELLES[Statut(self.statut_commande)]
+        except ValueError:
+            return self.statut_commande
+
     def __str__(self) -> str:
         return f"{self.recu_le:%d/%m %H:%M} · {self.reference or '?'} · {self.resultat} · {self.motif}"

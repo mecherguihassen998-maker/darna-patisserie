@@ -17,7 +17,6 @@ body {
 }
 .entete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
 .marque { margin: 0; font-weight: 700; letter-spacing: .01em; color: #23466e; }
-.cadenas { margin: 0; color: #1f8a4c; font-size: .75rem; }
 .recap { padding: 1rem 0 1.25rem; border-block: 1px solid #e4e8ee; margin-bottom: 1.25rem; }
 .recap p { margin: 0; }
 .marchand { font-size: .875rem; color: #546171; }
@@ -43,7 +42,11 @@ input:focus-visible { outline: 3px solid #23466e40; border-color: #23466e; }
 .erreur { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 8px; background: #fde8e8; color: #8a1c1c; font-size: .9375rem; }
 .erreur-champ { margin: 0; font-size: .8125rem; color: #8a1c1c; }
 .aide { margin-top: 1.5rem; font-size: .875rem; color: #3d4957; }
-.aide summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+.aide summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; gap: .6rem; list-style: none; }
+.aide summary::-webkit-details-marker { display: none; }
+/* display:flex retire le triangle natif : un chevron dessiné le remplace, pour qu'on voie que ça s'ouvre. */
+.aide summary::after { content: ""; width: .45rem; height: .45rem; margin-top: -.25rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s cubic-bezier(.16, 1, .3, 1); }
+.aide[open] summary::after { margin-top: .2rem; transform: rotate(-135deg); }
 .aide dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: .25rem 0 .5rem; }
 .aide dt { font-variant-numeric: tabular-nums; font-family: ui-monospace, Consolas, monospace; }
 .aide dd { margin: 0; }

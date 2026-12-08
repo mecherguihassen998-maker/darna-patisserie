@@ -12,7 +12,7 @@
 | J6 | Clients et import | Phase 4 | ✅ Fait |
 | J7 | Pages et design | Phases 5 et 6 | ✅ Fait |
 | J8 | Commande et paiement | Phase 7 | ✅ Fait |
-| J9 | Tests et sécurité | Phase 8 | ⏳ À faire |
+| J9 | Tests et sécurité | Phase 8 | ✅ Fait |
 | J10 | Mise en ligne | Phase 9 | ⏳ À faire |
 
 ---
@@ -208,3 +208,34 @@
 >
 > **Les factures.** Numérotation continue sans trou, TVA calculée ligne par ligne, et jamais de suppression : une annulation ou une livraison partielle donne un avoir, qui crédite sans toucher à la facture.
 
+
+## Phase 8 — Tests, sécurité et finition (J9) · 08/12/2026
+
+**Produit :**
+- **T1 → T18**, les tests du paiement, dans `docs/TESTS_PAIEMENT.md` : chaque test renvoie à ses tests automatisés et à sa capture numérotée (`docs/captures/t00…t18`). T17 (deux clients, un seul dernier coffret) a été joué avec deux navigateurs en même temps ;
+- **S1 → S15**, les scénarios de l'oral, dans `docs/SCENARIOS_ORAL.md`, notés OK / Partiel / KO / Non testé, avec le tableau de sécurité ;
+- une **passe de sécurité** (`apps/noyau/tests_securite.py`) : back-offices refusés sans connexion, impossible de payer ou d'annuler la commande d'un autre (404), CSRF exigé sur chaque formulaire (403 sans jeton), DEBUG coupé par défaut, secrets lus dans l'environnement, `.env` ignoré par git, historique git scanné sans secret trouvé ;
+- trois **défauts trouvés par les tests et corrigés** : une commande échue s'affichait encore « Validée » sur sa page et dans le compte (expiration paresseuse ajoutée) ; « Il ne reste que 0 » devient « vient d'être épuisé » ; le bon de livraison restait introuvable après la livraison ;
+- un **jeu de données « pire cas »** (`python manage.py charger_pire_cas --email …`, refusé hors DEBUG) : nom de 120 caractères, adresse de 255 avec de l'arabe, téléphone de 20, neuf lignes, une commande livrée et facturée, une autre à appeler ;
+- la **finition** des écrans de la Phase 7, après les revues de design :
+  - sur téléphone, un tableau trop large se **fond à droite** tant qu'il reste des colonnes à voir (les montants ne disparaissent plus sans indice) ; les noms très longs tiennent sur deux lignes dans les listes de l'atelier ; les références ne se coupent plus ;
+  - **polices auto-hébergées** (Kalam, Literata, Aref Ruqaa) avec des replis aux mêmes mesures : plus de requête vers Google, et la page d'accueil ne saute plus au chargement (décalage cumulé 0,092 → 0,002 sur ordinateur, sous réseau lent) ;
+  - la page « Vérification en cours » montre un trait d'encre qui avance entre deux rechargements ;
+  - la page de la banque montre que « Cartes de test » s'ouvre ; la page de commande donne le temps de réservation qui reste vraiment, et une commande carte non payée porte le même tampon « À payer » partout ;
+- 168 tests automatisés, tous verts (1 ignoré : la concurrence sur PostgreSQL, jouée en Phase 9). Captures : `docs/captures/phase8-*.png`.
+
+**Décisions** (valeurs recommandées, prises sans arrêt) :
+- les listes officielles T1–T18 et S1–S15 n'étant pas fournies, elles ont été écrites à partir de la grille de notation ; c'est dit en tête des deux documents ;
+- `check --deploy` garde un seul avertissement, le préchargement HSTS, laissé volontairement coupé : il engage le domaine pour des mois ;
+- T17 sur PostgreSQL et le test HTTPS sont reportés à la Phase 9 (hébergement), notés « Non testé » ou « Partiel » en attendant ;
+- les mesures des polices de repli ont été calculées une fois avec fontTools ; l'outil n'est pas une dépendance du site.
+
+### Comment l'expliquer au prof
+
+> **Tester comme un attaquant, pas comme l'auteur.** L'auteur d'un site le teste avec des données gentilles. Nous avons écrit des tests qui essaient d'entrer sans compte, de payer la commande d'un autre, d'envoyer un formulaire sans jeton CSRF, ou de rejouer une notification de la banque. Chacun doit échouer, et un test automatique le vérifie à chaque modification.
+>
+> **Le pire client possible.** Nous avons aussi créé le client le plus difficile qu'on puisse imaginer : un nom de 120 caractères, une adresse en français et en arabe, neuf coffrets. Cela a montré qu'un montant pouvait sortir de l'écran du téléphone sans que l'on s'en aperçoive. Maintenant, le tableau se fond sur le bord pour dire « il y a encore quelque chose à droite ».
+>
+> **Une page qui ne saute pas.** Sur un réseau lent, la page s'affichait d'abord avec une police de secours, puis la vraie police arrivait et tout se décalait : on pouvait toucher le mauvais bouton. Nous hébergeons maintenant nos polices nous-mêmes, et la police de secours est réglée aux mêmes dimensions que la vraie. On l'a mesuré : le décalage a presque disparu.
+>
+> **Ce qui reste.** Deux points ne peuvent être testés que sur le site en ligne : la course entre deux clients sur une vraie base PostgreSQL, et le HTTPS. Ils sont notés honnêtement « Non testé » et seront faits en Phase 9.

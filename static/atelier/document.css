@@ -37,6 +37,15 @@ td { padding: 2mm 1.5mm; border-bottom: .5px solid #bbb; vertical-align: top; }
   .emetteur, .parties { display: block; }
   .titre-doc { text-align: start; margin-top: 4mm; }
   .ventilation, .totaux { width: 100%; }
+  .lignes, .ventilation { display: block; overflow-x: auto; }
+}
+/* Même indice qu'au site : fondu à droite tant que des colonnes restent cachées. */
+@property --fondu { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll()) {
+  @media screen and (max-width: 640px) {
+    .lignes, .ventilation { mask-image: linear-gradient(to left, transparent, #000 var(--fondu)); animation: indice linear both; animation-timeline: scroll(self inline); }
+  }
+  @keyframes indice { from { --fondu: 3rem; } 95% { --fondu: 3rem; } to { --fondu: 0px; } }
 }
 @page { size: A4; margin: 0; }
 @media print {

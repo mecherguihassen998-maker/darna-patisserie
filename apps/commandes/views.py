@@ -14,6 +14,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.catalogue.models import Produit
@@ -28,7 +29,7 @@ from .etats import ModePaiement, Statut, TransitionRefusee
 from .forms import LivraisonForm
 from .frise import frise
 from .models import Commande
-from .services import ValidationImpossible, changer_statut, regles, valider_commande
+from .services import ValidationImpossible, changer_statut, expirer_si_echue, regles, valider_commande
 
 MESSAGE_CARTE_INDISPONIBLE = ("Le paiement par carte est momentanément indisponible. Votre panier est gardé : "
                               "vous pouvez payer à la livraison, ou réessayer la carte dans quelques minutes.")
@@ -108,6 +109,12 @@ def modifier_ligne(request, ligne_id):
     return redirect("commandes:panier")
 
 
+def _message_stock(manque: StockInsuffisant) -> str:
+    if manque.disponible <= 0:
+        return f"« {manque.produit.nom} » vient d'être épuisé : quelqu'un a pris le dernier. Retirez-le du panier pour continuer."
+    return f"Il ne reste que {accord(manque.disponible, 'exemplaire', 'exemplaires')} de « {manque.produit.nom} ». Ajustez la quantité dans le panier."
+
+
 def _frais_par_gouvernorat() -> dict[int, dict]:
     """Pour recalculer les frais en direct dans le navigateur ; le serveur recalcule de toute façon."""
     return {g.pk: {"frais": g.zone.frais_ttc_millimes, "cod": g.zone.cod_autorise, "zone": g.zone.nom}
@@ -140,7 +147,7 @@ def passer_commande(request):
         except ValidationImpossible as refus:
             form.add_error(None, str(refus))
         except StockInsuffisant as manque:
-            form.add_error(None, f"Il ne reste que {manque.disponible} « {manque.produit.nom} ». Ajustez la quantité dans le panier.")
+            form.add_error(None, _message_stock(manque))
         except TransitionRefusee:
             paniers.oublier_panier(request)
             messages.error(request, "Ce panier a déjà été validé. Retrouvez la commande dans votre compte.")
@@ -177,8 +184,12 @@ def confirmation(request, reference):
         Commande.objects.select_related("gouvernorat").prefetch_related("lignes"),
         reference=reference, client=request.user,
     )
+    commande = expirer_si_echue(commande)  # vérification paresseuse : une commande échue s'affiche expirée
     return render(request, "commandes/confirmation.html", {
         "commande": commande, "carte": commande.mode_paiement == ModePaiement.CARTE, "etapes": frise(commande),
         "en_attente": commande.statut in (Statut.VALIDEE, Statut.A_CONFIRMER),
-        "delai": regles()["CARTE_DELAI_PAIEMENT_MIN"], "url_compte": reverse("comptes:tableau_de_bord"),
+        "delai": regles()["CARTE_DELAI_PAIEMENT_MIN"],
+        # Le délai qui reste vraiment : revenir sur la page dix minutes plus tard ne doit pas promettre 15 minutes.
+        "minutes_restantes": max(0, int((commande.expire_le - timezone.now()).total_seconds() // 60)) if commande.expire_le else None,
+        "url_compte": reverse("comptes:tableau_de_bord"),
     })

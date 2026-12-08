@@ -286,6 +286,14 @@ class RetourEtRapprochementTests(BaseCarte):
         self.assertEqual([e.motif for e in entrees], ["paiement_tardif_reactive"])
         self.assertEqual(self.recharger(commande).statut, Statut.PAYEE)
 
+    def test_la_confirmation_affiche_une_commande_echue_comme_expiree(self):  # T8, vérification paresseuse
+        commande = self.commande_validee()
+        Commande.objects.filter(pk=commande.pk).update(expire_le=timezone.now() - timedelta(seconds=1))
+        page = self.client.get(reverse("commandes:confirmation", args=[commande.reference]))
+        self.assertContains(page, "Le délai de paiement est passé.")
+        self.assertEqual(self.recharger(commande).statut, Statut.EXPIREE)
+        self.assertEqual(self.produit.stock_reserve, 0)
+
     def test_retour_sans_payer(self):
         commande = self.commande_validee()
         self.client.post(reverse("paiement:payer", args=[commande.reference]))

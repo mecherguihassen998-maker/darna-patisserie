@@ -4,7 +4,15 @@
    Source of truth for Phase 5; copied into Django static/ in Phase 3.
    ========================================================================== */
 
-@import url("https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Aref+Ruqaa:wght@400;700&display=swap");
+/* Polices auto-hébergées (@fontsource, importées dans main.js) : plus de requête vers Google.
+   Chaque police a un repli local aux mêmes mesures (size-adjust et overrides calculés depuis les
+   fichiers avec fontTools) : quand la vraie police arrive, le texte ne se recompose pas. */
+@font-face { font-family: "Literata repli"; src: local("Georgia"); font-weight: 400 700;
+  size-adjust: 107.4%; ascent-override: 109.59%; descent-override: 28.68%; line-gap-override: 0%; }
+@font-face { font-family: "Kalam repli"; src: local("Segoe Print"), local("Bradley Hand"); font-weight: 400;
+  size-adjust: 84.39%; ascent-override: 125.97%; descent-override: 62.92%; line-gap-override: 0%; }
+@font-face { font-family: "Kalam repli"; src: local("Segoe Print Bold"), local("SegoePrint-Bold"), local("Bradley Hand Bold"); font-weight: 700;
+  size-adjust: 89.44%; ascent-override: 118.85%; descent-override: 59.37%; line-gap-override: 0%; }
 
 :root {
   /* ---- Colour: "Bic bleu sur carreaux" (contrast vs --paper in brackets) */
@@ -22,8 +30,8 @@
   --selection:    #c9d3ea;
 
   /* ---- Typography */
-  --font-hand:   "Kalam", "Segoe Print", "Bradley Hand", cursive;          /* headings, notes */
-  --font-text:   "Literata", Georgia, "Times New Roman", serif;           /* reading, UI     */
+  --font-hand:   "Kalam", "Kalam repli", "Segoe Print", "Bradley Hand", cursive;          /* headings, notes */
+  --font-text:   "Literata Variable", "Literata repli", Georgia, "Times New Roman", serif;           /* reading, UI     */
   --font-arabic: "Aref Ruqaa", "Noto Naskh Arabic", "Traditional Arabic", serif; /* Ruq'a hand */
 
   /* Fluid scale (390px -> 1440px). Leading tightens as size grows; tracking

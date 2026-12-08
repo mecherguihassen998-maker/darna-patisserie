@@ -1,3 +1,8 @@
+import "@fontsource/kalam/400.css";
+import "@fontsource/kalam/700.css";
+import "@fontsource-variable/literata/opsz.css";
+import "@fontsource/aref-ruqaa/400.css";
+import "@fontsource/aref-ruqaa/700.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/mouvement.css";

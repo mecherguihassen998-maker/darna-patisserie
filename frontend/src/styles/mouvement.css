@@ -156,6 +156,9 @@ html.tiroir-ouvert { overflow: hidden; }
 .trait-encre::after { content: ""; position: absolute; inset: 0; background: var(--on-ink); transform: translateX(-100%); }
 .bouton--envoi[data-etat="attente"] .trait-encre::after { animation: trait 1.1s var(--ease-inout) infinite; }
 @keyframes trait { to { transform: translateX(100%); } }
+/* Même trait sous le tampon de la page « Vérification en cours », qui se recharge toute seule. */
+.trait-encre--page { display: block; width: 48px; margin-block: var(--s-3); background: var(--grid); }
+.trait-encre--page::after { background: var(--ink); animation: trait 1.1s var(--ease-inout) infinite; }
 
 /* --- Frise de suivi de commande ---------------------------------------------------------------- */
 .frise { list-style: none; margin: 0 0 var(--s-5); padding: 0; }
