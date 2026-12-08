@@ -269,3 +269,7 @@
 > **Une sauvegarde qu'on n'a jamais restaurée ne vaut rien.** Nous avons sauvegardé la base, l'avons restaurée dans une base neuve, puis comparé les deux avec une commande qui compte chaque table, additionne les commandes et liste les factures : identiques. En ligne, Neon permet la même chose en créant une copie de la base à un instant passé, sans toucher à la production.
 >
 > **Si tout tombe le jour de l'oral.** Le site tourne aussi sur notre ordinateur, sans Internet, banque comprise. Et si l'ordinateur tombe, il reste la vidéo et les captures de chaque test.
+
+## Phase 10 — Préparation de l'oral · 08/12/2026
+
+**Produit :** `docs/ORAL.md`, en français : une réponse courte (« l'essentiel », 30 secondes) et une réponse détaillée (« si on creuse ») à chaque question de la fiche d'entretien (base de données, dernier coffret disputé, total de facture, COD, carte, hébergement), un « pourquoi ce choix » pour chaque jalon J1 → J10, et les questions pièges probables. Chaque réponse renvoie à sa preuve (test, capture, document). Suivi d'un quiz de l'équipe jusqu'à des réponses sans hésitation.
