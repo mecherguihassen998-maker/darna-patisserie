@@ -55,6 +55,7 @@ Légende de la colonne « Render » : **générée** = Render tire une valeur al
 | `DEFAULT_FROM_EMAIL` | Expéditeur des e-mails | Non | `Darna Pâtisserie <bonjour@darna.example>` | (défaut) |
 | `DJANGO_SUPERUSER_EMAIL` | Identifiant du compte d'administration créé au premier déploiement | Non | — | saisie |
 | `DJANGO_SUPERUSER_PASSWORD` | Son mot de passe | **Oui** | — | saisie |
+| `LIVREURS_MOT_DE_PASSE` | Mot de passe des comptes livreurs de démonstration (Karim, Sami) ; absent = aucun compte créé | **Oui** | `.env` | saisie |
 
 ## Construction (Render)
 

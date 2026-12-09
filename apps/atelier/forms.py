@@ -25,8 +25,32 @@ class AppelForm(forms.Form):
     note = forms.CharField(label="Note", max_length=255, required=False)
 
 
+def comptes_livreurs():
+    from django.contrib.auth import get_user_model
+
+    from apps.comptes.models import GROUPE_LIVREURS
+    return get_user_model().objects.filter(groups__name=GROUPE_LIVREURS, is_active=True).order_by("first_name", "email")
+
+
 class ExpeditionForm(forms.Form):
-    livreur = forms.CharField(label="Livreur", max_length=80)
+    """Un compte livreur (il verra la course sur son téléphone) ou, à défaut, le nom d'un transporteur externe."""
+
+    compte_livreur = forms.ModelChoiceField(label="Livreur (compte)", queryset=None, required=False,
+                                            empty_label="— Aucun compte : transporteur externe —")
+    livreur = forms.CharField(label="Ou nom du transporteur", max_length=80, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["compte_livreur"].queryset = comptes_livreurs()
+
+    def clean(self):
+        donnees = super().clean()
+        compte = donnees.get("compte_livreur")
+        if compte:
+            donnees["livreur"] = compte.get_full_name() or compte.email
+        elif not donnees.get("livreur"):
+            raise forms.ValidationError("Choisissez un livreur ou écrivez le nom du transporteur.")
+        return donnees
 
 
 class TentativeForm(forms.Form):

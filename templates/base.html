@@ -29,6 +29,9 @@
           <li><a href="{% url 'accueil' %}#occasions">Les occasions</a></li>
           <li><a href="{% url 'accueil' %}#carnet">Le carnet</a></li>
           <li><a href="{% url 'pages:livraison' %}"{% if request.resolver_match.url_name == 'livraison' %} aria-current="page"{% endif %}>Livraison</a></li>
+          {% if user.est_livreur %}
+            <li><a href="{% url 'livraison:tournee' %}"{% if request.resolver_match.app_name == 'livraison' %} aria-current="page"{% endif %}>Ma tournée</a></li>
+          {% endif %}
           {% if user.is_authenticated %}
             <li><a href="{% url 'comptes:tableau_de_bord' %}"{% if request.resolver_match.app_name == 'comptes' %} aria-current="page"{% endif %}>Mon compte</a></li>
           {% else %}

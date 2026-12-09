@@ -102,7 +102,7 @@ def _executer(request, objet: Commande, action: str, formulaires: dict) -> bool:
         form = formulaires["expedier"] = ExpeditionForm(request.POST)
         if not form.is_valid():
             return False
-        livraison.expedier(objet.pk, agent=agent, livreur=form.cleaned_data["livreur"])
+        livraison.expedier(objet.pk, agent=agent, livreur=form.cleaned_data["livreur"], compte=form.cleaned_data["compte_livreur"])
         messages.success(request, "Expédiée. Le bon de livraison indique le montant à encaisser.")
     elif action == "tentative":
         form = formulaires["tentative"] = TentativeForm(request.POST)

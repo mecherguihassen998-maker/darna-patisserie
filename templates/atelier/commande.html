@@ -60,12 +60,15 @@
     <section class="bloc"><h2 class="titre-bloc">Préparation et départ</h2>
       <p><a href="{% url 'atelier:bon_preparation' commande.reference %}" target="_blank">Bon de préparation</a> · <a href="{% url 'atelier:bon_livraison' commande.reference %}" target="_blank">Bon de livraison</a></p>
       <form method="post">{% csrf_token %}<input type="hidden" name="action" value="expedier">
+        {% for erreur in form_expedier.non_field_errors %}<p class="champ__erreur">{{ erreur }}</p>{% endfor %}
+        {% with champ=form_expedier.compte_livreur %}{% include "comptes/_champ.html" %}{% endwith %}
         {% with champ=form_expedier.livreur %}{% include "comptes/_champ.html" %}{% endwith %}
         <button class="bouton" type="submit">Remettre au livreur</button></form></section>
     {% endif %}
 
     {% if commande.statut == S.EXPEDIEE %}
     <section class="bloc"><h2 class="titre-bloc">Passage du livreur</h2>
+      {% if commande.livreur %}<p>Course confiée à <strong>{{ commande.livreur }}</strong> : il note le passage depuis son téléphone. L'atelier peut aussi le noter ici.</p>{% endif %}
       <p><a href="{% url 'atelier:bon_livraison' commande.reference %}" target="_blank">Bon de livraison</a></p>
       <form method="post">{% csrf_token %}<input type="hidden" name="action" value="tentative">
         <div class="champ"><div class="choix">{{ form_tentative.resultat }}</div></div>

@@ -30,6 +30,8 @@ class Commande(models.Model):
 
     reference = models.CharField(max_length=20, unique=True, null=True, blank=True)
     client = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="commandes")
+    livreur = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                related_name="tournee", verbose_name="livreur assigné")
     cle_session = models.CharField(max_length=40, blank=True, db_index=True)
     statut = models.CharField(max_length=20, choices=[(s.value, s.libelle) for s in Statut], default=Statut.PANIER, db_index=True)
     mode_paiement = models.CharField(max_length=10, choices=[(m.value, m.libelle) for m in ModePaiement], blank=True)

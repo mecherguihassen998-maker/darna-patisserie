@@ -207,3 +207,147 @@ class AtelierTests(BaseCOD):
         self.client.force_login(self.equipe)
         page = self.client.post(reverse("atelier:commande", args=[commande.reference]), {"action": "expedier", "livreur": "Karim"}, follow=True)
         self.assertContains(page, "Action refusée")
+
+
+class TourneeLivreurTests(BaseCOD):
+    """Comptes livreurs : chacun voit seulement ses colis et note lui-même « livré », « absent » ou « refusé »."""
+
+    def setUp(self):
+        super().setUp()
+        from django.contrib.auth.models import Group
+
+        from apps.comptes.models import GROUPE_LIVREURS
+        groupe = Group.objects.get(name=GROUPE_LIVREURS)  # créé par la migration
+        self.karim = Utilisateur.objects.create_user("livreur.karim@darna.example", "Livreur-2026!", first_name="Karim")
+        self.sami = Utilisateur.objects.create_user("livreur.sami@darna.example", "Livreur-2026!", first_name="Sami")
+        self.karim.groups.add(groupe)
+        self.sami.groups.add(groupe)
+        self.equipe = Utilisateur.objects.create_user("salma@darna.example", "Atelier-2026!", is_staff=True, first_name="Salma")
+
+    def confiee_a(self, livreur):
+        commande = self.commande()
+        services.enregistrer_appel(commande.pk, "confirme", agent="Salma")
+        return services.expedier(commande.pk, agent="Salma", livreur=livreur.first_name, compte=livreur)
+
+    def test_l_atelier_confie_le_colis_a_un_compte_livreur(self):
+        commande = self.commande()
+        services.enregistrer_appel(commande.pk, "confirme", agent="Salma")
+        self.client.force_login(self.equipe)
+        self.client.post(reverse("atelier:commande", args=[commande.reference]), {"action": "expedier", "compte_livreur": self.karim.pk})
+        commande.refresh_from_db()
+        self.assertEqual(commande.statut, Statut.EXPEDIEE)
+        self.assertEqual(commande.livreur, self.karim)
+
+    def test_expedition_sans_livreur_ni_transporteur_refusee(self):
+        commande = self.commande()
+        services.enregistrer_appel(commande.pk, "confirme", agent="Salma")
+        self.client.force_login(self.equipe)
+        page = self.client.post(reverse("atelier:commande", args=[commande.reference]), {"action": "expedier"})
+        self.assertContains(page, "Choisissez un livreur")
+        commande.refresh_from_db()
+        self.assertEqual(commande.statut, Statut.EN_PREPARATION)
+
+    def test_le_livreur_ne_voit_que_ses_colis(self):
+        a_karim, a_sami = self.confiee_a(self.karim), self.confiee_a(self.sami)
+        self.client.force_login(self.karim)
+        page = self.client.get(reverse("livraison:tournee"))
+        self.assertContains(page, a_karim.reference)
+        self.assertNotContains(page, a_sami.reference)
+        self.assertContains(page, "98,000")
+        self.assertEqual(self.client.get(reverse("livraison:course", args=[a_sami.reference])).status_code, 404)
+
+    def test_livre_par_le_livreur_commande_livree_et_facturee(self):
+        commande = self.confiee_a(self.karim)
+        self.client.force_login(self.karim)
+        self.client.post(reverse("livraison:course", args=[commande.reference]),
+                         {"resultat": "livre", "montant_encaisse": "98,000", "intact": "on"})
+        commande.refresh_from_db()
+        self.assertEqual(commande.statut, Statut.LIVREE)
+        self.assertTrue(Facture.objects.filter(commande=commande).exists())
+        passage = TentativeLivraison.objects.get(commande=commande)
+        self.assertEqual((passage.livreur, passage.montant_encaisse), ("Karim", 98_000))
+        self.assertEqual(self.stock(), (8, 0))
+
+    def test_ecart_declare_par_le_livreur_ne_change_pas_la_facture(self):
+        commande = self.confiee_a(self.karim)
+        self.client.force_login(self.karim)
+        self.client.post(reverse("livraison:course", args=[commande.reference]), {"resultat": "livre", "montant_encaisse": "95,000"})
+        self.assertEqual(TentativeLivraison.objects.get(commande=commande).ecart, -3_000)
+        self.assertEqual(Facture.objects.get(commande=commande).total_ttc, 98_000)
+
+    def test_deux_absences_renvoient_le_colis(self):
+        commande = self.confiee_a(self.karim)
+        self.client.force_login(self.karim)
+        page = reverse("livraison:course", args=[commande.reference])
+        self.client.post(page, {"resultat": "absent", "intact": "on"})
+        commande.refresh_from_db()
+        self.assertEqual(commande.statut, Statut.EXPEDIEE)
+        self.client.post(page, {"resultat": "absent", "intact": "on"})
+        commande.refresh_from_db()
+        self.assertEqual(commande.statut, Statut.RETOURNEE)
+        self.assertFalse(Facture.objects.filter(commande=commande).exists())
+
+    def test_refus_du_colis_par_le_livreur(self):
+        commande = self.confiee_a(self.karim)
+        self.client.force_login(self.karim)
+        self.client.post(reverse("livraison:course", args=[commande.reference]), {"resultat": "refus", "intact": "on"})
+        commande.refresh_from_db()
+        self.assertEqual(commande.statut, Statut.RETOURNEE)
+        self.assertEqual(self.stock(), (10, 0))
+
+    def test_colis_deja_livre_ne_peut_pas_etre_renote(self):
+        commande = self.confiee_a(self.karim)
+        self.client.force_login(self.karim)
+        page = reverse("livraison:course", args=[commande.reference])
+        self.client.post(page, {"resultat": "livre", "montant_encaisse": "98,000"})
+        self.assertNotContains(self.client.get(page), "Noter le passage")
+        self.client.post(page, {"resultat": "refus"})
+        commande.refresh_from_db()
+        self.assertEqual(commande.statut, Statut.LIVREE)
+        self.assertEqual(TentativeLivraison.objects.filter(commande=commande).count(), 1)
+
+    def test_acces_reserve_aux_livreurs(self):
+        self.assertEqual(self.client.get(reverse("livraison:tournee")).status_code, 302)  # anonyme : connexion
+        self.client.force_login(fabriquer_client())
+        self.assertEqual(self.client.get(reverse("livraison:tournee")).status_code, 403)
+        self.client.force_login(self.karim)
+        self.assertEqual(self.client.get(reverse("atelier:tableau")).status_code, 302)  # pas d'atelier pour un livreur
+
+    def test_le_livreur_arrive_sur_sa_tournee_apres_connexion(self):
+        page = self.client.post(reverse("comptes:connexion"), {"username": "livreur.karim@darna.example", "password": "Livreur-2026!"})
+        self.assertRedirects(page, reverse("livraison:tournee"))
+
+    def test_csrf_exige_sur_le_passage(self):
+        from django.test import Client
+        commande = self.confiee_a(self.karim)
+        navigateur = Client(enforce_csrf_checks=True)
+        navigateur.force_login(self.karim)
+        reponse = navigateur.post(reverse("livraison:course", args=[commande.reference]), {"resultat": "livre"})
+        self.assertEqual(reponse.status_code, 403)
+
+
+class CommandeLivreursDemoTests(TestCase):
+    def test_sans_mot_de_passe_rien_n_est_cree(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+        sortie = StringIO()
+        with self.settings():
+            import os
+            ancien = os.environ.pop("LIVREURS_MOT_DE_PASSE", None)
+            try:
+                call_command("creer_livreurs_demo", stdout=sortie)
+            finally:
+                if ancien is not None:
+                    os.environ["LIVREURS_MOT_DE_PASSE"] = ancien
+        self.assertFalse(Utilisateur.objects.filter(email__startswith="livreur.").exists())
+
+    def test_cree_deux_livreurs_idempotent(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+        for _ in range(2):
+            call_command("creer_livreurs_demo", mot_de_passe="Essai-Livreur-2026", stdout=StringIO())
+        livreurs = Utilisateur.objects.filter(email__startswith="livreur.")
+        self.assertEqual(livreurs.count(), 2)
+        self.assertTrue(all(u.est_livreur and not u.is_staff for u in livreurs))

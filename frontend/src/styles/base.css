@@ -580,3 +580,19 @@ dl.coordonnees dd { margin: 0; overflow-wrap: anywhere; }
 .non-livres label { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
 .jours { display: flex; gap: var(--s-4); }
 .jours a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* --- Tournée du livreur (téléphone d'abord) --------------------------------------------- */
+.tournee__chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); margin: var(--s-4) 0; }
+.tournee__chiffres div { border: 2px solid var(--ink); border-radius: var(--r-1); padding: var(--s-2) var(--s-3); background: var(--paper); }
+.tournee__chiffres dt { font-size: var(--fs-label); line-height: 1.3; color: var(--text-muted); }
+.tournee__chiffres dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.tournee { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.tournee__colis {
+  display: grid; gap: var(--s-1); padding: var(--s-3) var(--s-4); min-height: 44px; text-decoration: none; color: var(--text);
+  background: var(--paper); border: 2px solid var(--ink); border-radius: var(--r-1); box-shadow: var(--shadow-1);
+}
+.tournee__colis:hover, .tournee__colis:focus-visible { background: var(--ink); color: var(--on-ink); }
+.tournee__ligne { display: flex; justify-content: space-between; gap: var(--s-2); flex-wrap: wrap; }
+.tournee__adresse { overflow-wrap: anywhere; }
+.tournee__montant { font-size: var(--fs-body); font-variant-numeric: tabular-nums; }
+@media (max-width: 459px) { .tournee__chiffres div { padding: var(--s-2); } .tournee__chiffres dd { font-size: var(--fs-small); } }

@@ -59,9 +59,14 @@ def mettre_en_preparation(commande_id: int, *, agent: str) -> Commande:
     return commandes.changer_statut(commande_id, Statut.EN_PREPARATION, acteur=f"atelier:{agent}", motif="Bon de préparation imprimé")
 
 
-def expedier(commande_id: int, *, agent: str, livreur: str = "") -> Commande:
+@transaction.atomic
+def expedier(commande_id: int, *, agent: str, livreur: str = "", compte=None) -> Commande:
+    """compte : l'utilisateur livreur à qui la course est confiée (il la voit dans sa tournée)."""
     motif = f"Remise au livreur {livreur}".strip() if livreur else "Remise au transporteur"
-    return commandes.changer_statut(commande_id, Statut.EXPEDIEE, acteur=f"atelier:{agent}", motif=motif)
+    commande = commandes.changer_statut(commande_id, Statut.EXPEDIEE, acteur=f"atelier:{agent}", motif=motif)
+    Commande.objects.filter(pk=commande.pk).update(livreur=compte)
+    commande.livreur = compte
+    return commande
 
 
 def montant_a_encaisser(commande: Commande) -> int:

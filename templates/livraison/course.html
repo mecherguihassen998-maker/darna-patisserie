@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load darna %}
+{% block titre %}{{ commande.reference }} · Ma tournée{% endblock %}
+{% block classe_main %}page page--etroite{% endblock %}
+{% block contenu %}
+<p><a href="{% url 'livraison:tournee' %}">← Ma tournée</a></p>
+<h1 class="titre-page">{{ commande.reference }}</h1>
+<p class="chapo">{{ commande.get_statut_display }}</p>
+
+<section class="bloc"><h2 class="titre-bloc">Destinataire</h2>
+  <p><strong>{{ commande.nom_destinataire }}</strong><br>{{ commande.adresse }}<br>{{ commande.gouvernorat.nom }}</p>
+  {% if commande.telephone %}<p><a class="bouton bouton--secondaire" href="tel:{{ commande.telephone }}">Appeler {{ commande.telephone }}</a></p>{% endif %}
+</section>
+
+<section class="bloc"><h2 class="titre-bloc">Colis</h2>
+  <ul class="raisons">{% for l in lignes %}<li>{{ l.quantite }} × {{ l.libelle }}</li>{% endfor %}</ul>
+  <p class="tournee__montant">{% if a_encaisser %}À encaisser en espèces : <strong>{{ a_encaisser|tnd }}</strong>{% else %}Payé par carte : rien à encaisser.{% endif %}</p>
+</section>
+
+{% if a_livrer %}
+<section class="bloc"><h2 class="titre-bloc">Noter le passage</h2>
+  <form method="post">{% csrf_token %}
+    {% for erreur in form.non_field_errors %}<p class="champ__erreur">{{ erreur }}</p>{% endfor %}
+    <div class="champ{% if form.resultat.errors %} champ--erreur{% endif %}"><span class="champ__titre">Résultat</span><div class="choix">{{ form.resultat }}</div>
+      {% for erreur in form.resultat.errors %}<p class="champ__erreur">{{ erreur }}</p>{% endfor %}</div>
+    {% if a_encaisser %}{% with champ=form.montant_encaisse %}{% include "comptes/_champ.html" %}{% endwith %}{% endif %}
+    {% with champ=form.intact %}{% include "comptes/_champ.html" %}{% endwith %}
+    {% with champ=form.note %}{% include "comptes/_champ.html" %}{% endwith %}
+    <button class="bouton" type="submit">Enregistrer</button>
+  </form>
+  <p class="champ__aide">Livré : la commande passe à « Livrée » et la facture est émise. Absent : 2 absences renvoient le colis à l'atelier. Refusé : le colis revient à l'atelier.</p>
+</section>
+{% endif %}
+
+{% if passages %}
+<section class="bloc"><h2 class="titre-bloc">Passages</h2>
+  <ol class="historique">{% for p in passages %}<li><time>{{ p.cree_le|date:"d/m H:i" }}</time> {{ p.get_resultat_display }}{% if p.montant_encaisse %} · {{ p.montant_encaisse|tnd }}{% endif %}{% if p.note %} · {{ p.note }}{% endif %}</li>{% endfor %}</ol>
+</section>
+{% endif %}
+{% endblock %}

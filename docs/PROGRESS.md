@@ -273,3 +273,13 @@
 ## Phase 10 — Préparation de l'oral · 08/12/2026
 
 **Produit :** `docs/ORAL.md`, en français : une réponse courte (« l'essentiel », 30 secondes) et une réponse détaillée (« si on creuse ») à chaque question de la fiche d'entretien (base de données, dernier coffret disputé, total de facture, COD, carte, hébergement), un « pourquoi ce choix » pour chaque jalon J1 → J10, et les questions pièges probables. Chaque réponse renvoie à sa preuve (test, capture, document). Suivi d'un quiz de l'équipe jusqu'à des réponses sans hésitation.
+
+## Comptes livreurs · 09/12/2026
+
+**Produit :** un rôle livreur (groupe « Livreurs », créé par migration). À l'expédition, l'atelier confie la commande à un compte livreur (`Commande.livreur`) ou écrit le nom d'un transporteur. Le livreur se connecte, arrive sur `/livreur/` et voit seulement ses colis : adresse, téléphone, montant à encaisser. Il note « Livré » (espèces reçues), « Client absent » ou « Colis refusé » ; c'est le même service `enregistrer_tentative` que l'atelier, donc les mêmes règles (facture, stock, 2 absences, écart noté).
+
+**Sécurité :** colis d'un autre livreur → 404 ; client ou anonyme → 403 / connexion ; un livreur n'entre pas dans l'atelier ; CSRF exigé ; un colis déjà livré ne peut pas être renoté.
+
+**Comptes de démonstration :** `python manage.py creer_livreurs_demo` (Karim, Sami), mot de passe pris dans `LIVREURS_MOT_DE_PASSE` ; sans cette variable, rien n'est créé. Appelé par `deploiement/build.sh`.
+
+**Tests :** 13 nouveaux, 181 au total, OK. Vérifié en local au format téléphone (375 px) : tournée, fiche colis, « Livré » → « Livrée ».

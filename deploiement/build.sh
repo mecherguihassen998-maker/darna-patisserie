@@ -20,3 +20,7 @@ python manage.py check --deploy --fail-level ERROR
 if [ -n "${DJANGO_SUPERUSER_EMAIL:-}" ] && [ -n "${DJANGO_SUPERUSER_PASSWORD:-}" ]; then
   python manage.py createsuperuser --noinput 2>/dev/null || echo "Compte d'administration déjà présent."
 fi
+
+# Comptes livreurs de démonstration : créés seulement si LIVREURS_MOT_DE_PASSE est défini
+# dans le tableau de bord de Render (jamais dans git). Relancé à chaque déploiement sans effet.
+python manage.py creer_livreurs_demo

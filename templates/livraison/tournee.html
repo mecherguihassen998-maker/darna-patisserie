@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load darna %}
+{% block titre %}Ma tournée{% endblock %}
+{% block classe_main %}page page--etroite{% endblock %}
+{% block contenu %}
+<h1 class="titre-page">Ma tournée</h1>
+<p class="chapo">{{ aujourdhui|date:"l j F" }} · {{ request.user.get_full_name|default:request.user.email }}</p>
+
+<dl class="tournee__chiffres">
+  <div><dt>À livrer</dt><dd>{{ a_livrer|length }}</dd></div>
+  <div><dt>À encaisser</dt><dd>{{ a_encaisser_total|tnd }}</dd></div>
+  <div><dt>Encaissé aujourd'hui</dt><dd>{{ encaisse_jour|tnd }}</dd></div>
+</dl>
+
+<section class="bloc"><h2 class="titre-bloc">Colis à livrer</h2>
+  {% if a_livrer %}
+  <ol class="tournee">
+    {% for c in a_livrer %}
+    <li><a class="tournee__colis" href="{% url 'livraison:course' c.reference %}">
+      <span class="tournee__ligne"><strong class="ref">{{ c.reference }}</strong> <span>{{ c.gouvernorat.nom }}</span></span>
+      <span>{{ c.nom_destinataire }}</span>
+      <span class="tournee__adresse">{{ c.adresse }}</span>
+      <span class="tournee__ligne">{% if c.a_encaisser %}<strong>À encaisser : {{ c.a_encaisser|tnd }}</strong>{% else %}<span>Payé par carte : rien à encaisser</span>{% endif %}
+        {% if c.absences %}<span class="ecart">{% accord c.absences "absence" "absences" %}</span>{% endif %}</span>
+    </a></li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p>Aucun colis ne vous est confié pour le moment. L'atelier vous en attribue quand il remet une commande au livreur.</p>
+  {% endif %}
+</section>
+
+{% if passages %}
+<section class="bloc"><h2 class="titre-bloc">Mes passages du jour</h2>
+  <ol class="historique">{% for p in passages %}<li><time>{{ p.cree_le|date:"H:i" }}</time> {{ p.commande.reference }} · {{ p.get_resultat_display }}{% if p.montant_encaisse %} · {{ p.montant_encaisse|tnd }}{% endif %}</li>{% endfor %}</ol>
+</section>
+{% endif %}
+{% endblock %}

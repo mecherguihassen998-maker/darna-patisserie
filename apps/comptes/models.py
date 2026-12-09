@@ -5,6 +5,9 @@ from django.db.models.functions import Lower
 from .telephone import afficher_telephone
 
 
+GROUPE_LIVREURS = "Livreurs"
+
+
 def normaliser_email(email: str) -> str:
     """Une adresse = un compte, quelle que soit la casse : 'Ines@Gmail.com' et 'ines@gmail.com' sont la même personne."""
     return (email or "").strip().lower()
@@ -58,6 +61,15 @@ class Utilisateur(AbstractUser):
     def save(self, *args, **kwargs):
         self.email = normaliser_email(self.email)
         super().save(*args, **kwargs)
+
+    @property
+    def est_livreur(self) -> bool:
+        """Membre du groupe « Livreurs » : il ne voit que sa tournée (/livreur/), jamais l'atelier."""
+        if not self.is_authenticated:
+            return False
+        if not hasattr(self, "_est_livreur"):
+            self._est_livreur = self.groups.filter(name=GROUPE_LIVREURS).exists()
+        return self._est_livreur
 
     @property
     def telephone_lisible(self) -> str:

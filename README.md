@@ -74,6 +74,13 @@ Détails : [`docs/VISION.md`](docs/VISION.md), [`docs/POSITIONING.md`](docs/POSI
 - **Caisse du jour** : montants attendus et remis par livreur, avec les écarts.
 - **Journal des paiements** en lecture seule.
 
+### Côté livreur (`/livreur/`, comptes du groupe « Livreurs »)
+- À l'expédition, l'atelier **confie le colis à un compte livreur** (ou écrit le nom d'un transporteur externe).
+- Sur son téléphone, le livreur voit **seulement ses colis** : adresse, bouton pour appeler le client, montant à encaisser.
+- Il note lui-même le passage : **Livré** (avec les espèces reçues), **Client absent** ou **Colis refusé**. Les mêmes règles s'appliquent que depuis l'atelier : facture à la livraison, retour après 2 absences, écart d'encaissement noté sans toucher la facture.
+- Un livreur n'a accès ni à l'atelier ni aux colis d'un autre (404). Après connexion, il arrive directement sur sa tournée.
+- Comptes de démonstration : `python manage.py creer_livreurs_demo` crée Karim et Sami, avec le mot de passe lu dans la variable `LIVREURS_MOT_DE_PASSE` (jamais dans le code).
+
 ### Administration Django (`/gestion/`)
 - Gestion du catalogue, **import CSV** avec simulation préalable, clients, zones et gouvernorats, consultation (sans modification possible) des factures et du journal des paiements.
 
@@ -260,7 +267,7 @@ Tests T1 à T11 et captures : [`docs/TESTS_PAIEMENT.md`](docs/TESTS_PAIEMENT.md)
 1. Commande **À confirmer** (jusqu'à **300 TND**), stock réservé.
 2. L'atelier **appelle** le client : confirmé → **En préparation** ; **3 appels sans réponse** → annulée, stock rendu.
 3. **Expédiée** avec un **bon de livraison** qui indique le montant à encaisser.
-4. Le livreur note son passage :
+4. Le livreur note son passage, depuis son téléphone (`/livreur/`) ou par l'atelier :
    - **livré et encaissé** → **Livrée**, stock sorti, **facture émise** ;
    - **partiel** → facture complète + **avoir partiel** pour ce qui n'est pas livré ;
    - **absent** → nouveau passage (2 au maximum), puis retour ;

@@ -44,6 +44,12 @@ class ConnexionView(auth.LoginView):
     authentication_form = ConnexionForm
     redirect_authenticated_user = True
 
+    def get_default_redirect_url(self):
+        """Sans page demandée, un livreur arrive directement sur sa tournée."""
+        if self.request.user.est_livreur:
+            return reverse_lazy("livraison:tournee")
+        return super().get_default_redirect_url()
+
 
 class DeconnexionView(auth.LogoutView):
     next_page = "accueil"
