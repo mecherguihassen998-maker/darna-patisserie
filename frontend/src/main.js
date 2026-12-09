@@ -18,6 +18,13 @@ if (menu) {
   const ajuster = () => { menu.open = large.matches; };
   ajuster();
   large.addEventListener("change", ajuster);
+  // Sur téléphone : refermer après un choix, un toucher ailleurs ou Échap.
+  const fermer = () => { if (!large.matches) menu.open = false; };
+  menu.querySelectorAll(".menu__liste a").forEach((lien) => lien.addEventListener("click", fermer));
+  document.addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target)) fermer(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && menu.open && !large.matches) { fermer(); menu.querySelector("summary").focus(); }
+  });
 }
 
 // Commande : recalcul des frais de livraison dès qu'on choisit le gouvernorat.

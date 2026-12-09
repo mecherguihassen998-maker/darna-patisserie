@@ -42,6 +42,8 @@ input, textarea, select { caret-color: var(--ink); }
   background: var(--margin); pointer-events: none; z-index: 0;
 }
 body > :not(.marge-rouge, .tiroir, .vol-photo) { position: relative; z-index: 1; }
+/* L'en-tête passe au-dessus du contenu : sinon le menu déroulant s'affiche sous la page et ne reçoit pas les clics. */
+body > .entete { z-index: 5; }
 
 .bandeau-pedagogique {
   margin: 0; padding: var(--s-1) var(--bord); min-height: 32px; display: grid; place-items: center; text-align: center;
