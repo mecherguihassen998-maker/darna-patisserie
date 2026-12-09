@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Un souci de notre côté · Darna Pâtisserie</title>
+  <!-- Page autonome : ni base.html, ni base de données, ni balise de gabarit. Elle s'affiche même si la cause de l'erreur est là. -->
+  <style>
+    html { background: #f7f7f2; color: #2b2b2b; font: 1.0625rem/1.6 "Literata repli", Georgia, "Times New Roman", serif; }
+    body { margin: 0; min-height: 100vh;
+      background-image: linear-gradient(#c9d3ea 1px, transparent 1px), linear-gradient(90deg, #c9d3ea 1px, transparent 1px);
+      background-size: 32px 32px; }
+    .marge { position: fixed; inset: 0 auto 0 2.5rem; width: 2px; background: #c4302f; opacity: .7; }
+    main { max-width: 34rem; margin: 0 auto; padding: 4rem 1.5rem 4rem 3.5rem; }
+    .marque { font: 700 1.5rem "Segoe Print", "Bradley Hand", cursive; color: #1b3fa0; text-decoration: none; }
+    h1 { font: 700 2.25rem/1.2 "Segoe Print", "Bradley Hand", cursive; color: #1b3fa0; margin: 2.5rem 0 .75rem; }
+    p { color: #5b5b57; }
+    a.bouton { display: inline-block; margin-top: 1rem; padding: .75rem 1.25rem; background: #1b3fa0; color: #fff;
+      text-decoration: none; font-weight: 700; border-radius: 4px; }
+    a.bouton:focus-visible { outline: 3px solid #1b3fa0; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <div class="marge" aria-hidden="true"></div>
+  <main>
+    <a class="marque" href="/">Darna Pâtisserie</a>
+    <h1>Un souci de notre côté.</h1>
+    <p>La page n'a pas pu s'afficher. Votre panier et vos commandes ne sont pas touchés. Réessayez dans un instant.</p>
+    <a class="bouton" href="/">Retour à l'accueil</a>
+  </main>
+</body>
+</html>

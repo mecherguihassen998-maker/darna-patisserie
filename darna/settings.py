@@ -106,6 +106,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # --- Authentification ---------------------------------------------------------
 # Modèle d'utilisateur maison : connexion par e-mail (apps/comptes).
 AUTH_USER_MODEL = "comptes.Utilisateur"
+CSRF_FAILURE_VIEW = "darna.views.echec_csrf"
 LOGIN_URL = "comptes:connexion"
 LOGIN_REDIRECT_URL = "comptes:tableau_de_bord"
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 2  # le lien « mot de passe oublié » vaut 2 heures

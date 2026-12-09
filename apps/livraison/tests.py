@@ -2,7 +2,7 @@
 
 import datetime as dt
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -351,3 +351,52 @@ class CommandeLivreursDemoTests(TestCase):
         livreurs = Utilisateur.objects.filter(email__startswith="livreur.")
         self.assertEqual(livreurs.count(), 2)
         self.assertTrue(all(u.est_livreur and not u.is_staff for u in livreurs))
+
+
+@override_settings(DEBUG=False)
+class PagesErreurTests(BaseCOD):
+    """Pages d'erreur du site (et non le texte brut de Django) ; un livreur reçoit 404 pour le colis d'un autre."""
+
+    def setUp(self):
+        super().setUp()
+        from django.contrib.auth.models import Group
+
+        from apps.comptes.models import GROUPE_LIVREURS
+        self.karim = Utilisateur.objects.create_user("livreur.karim@darna.example", "Livreur-2026!", first_name="Karim")
+        self.sami = Utilisateur.objects.create_user("livreur.sami@darna.example", "Livreur-2026!", first_name="Sami")
+        groupe = Group.objects.get(name=GROUPE_LIVREURS)
+        self.karim.groups.add(groupe)
+        self.sami.groups.add(groupe)
+
+    def test_adresse_inconnue_page_404_du_site(self):
+        page = self.client.get("/cette-page-n-existe-pas/")
+        self.assertEqual(page.status_code, 404)
+        self.assertContains(page, "Cette page n'existe pas", status_code=404)
+        self.assertContains(page, "Voir les coffrets", status_code=404)
+
+    def test_colis_d_un_autre_livreur_page_404_du_site(self):
+        commande = self.commande()
+        services.enregistrer_appel(commande.pk, "confirme", agent="Salma")
+        services.expedier(commande.pk, agent="Salma", livreur="Sami", compte=self.sami)
+        self.client.force_login(self.karim)
+        page = self.client.get(reverse("livraison:course", args=[commande.reference]))
+        self.assertContains(page, "Cette page n'existe pas", status_code=404)
+
+    def test_client_sur_la_tournee_page_403_du_site(self):
+        self.client.force_login(fabriquer_client())
+        page = self.client.get(reverse("livraison:tournee"))
+        self.assertContains(page, "Accès réservé", status_code=403)
+
+    def test_echec_csrf_page_403_du_site(self):
+        from django.test import Client
+        navigateur = Client(enforce_csrf_checks=True)
+        navigateur.force_login(self.karim)
+        page = navigateur.post(reverse("livraison:tournee"), {})
+        self.assertContains(page, "Le formulaire a expiré", status_code=403)
+
+    def test_page_500_autonome(self):
+        from django.template import loader
+        gabarit = loader.get_template("500.html")
+        html = gabarit.render({})
+        self.assertIn("Un souci de notre côté", html)
+        self.assertNotIn("{%", html)

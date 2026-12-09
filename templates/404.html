@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titre %}Page introuvable{% endblock %}
+{% block classe_main %}page page--etroite{% endblock %}
+{% block contenu %}
+<h1 class="titre-page">Cette page n'existe pas.</h1>
+<p class="chapo">Le lien est peut-être ancien, ou l'adresse a une faute de frappe. Nos coffrets, eux, sont toujours là.</p>
+<p class="actions-paiement">
+  <a class="bouton" href="{% url 'catalogue:liste' %}">Voir les coffrets</a>
+  <a href="{% url 'accueil' %}">Retour à l'accueil</a>
+</p>
+{% endblock %}

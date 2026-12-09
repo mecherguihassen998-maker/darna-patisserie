@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titre %}Accès réservé{% endblock %}
+{% block classe_main %}page page--etroite{% endblock %}
+{% block contenu %}
+<h1 class="titre-page">Accès réservé.</h1>
+<p class="chapo">{% if csrf_echec %}Le formulaire a expiré. Revenez en arrière, rechargez la page, puis renvoyez-le.{% else %}Cette page n'est pas ouverte à votre compte. Connectez-vous avec le bon compte, ou revenez à l'accueil.{% endif %}</p>
+<p class="actions-paiement">
+  <a class="bouton" href="{% url 'accueil' %}">Retour à l'accueil</a>
+  {% if not user.is_authenticated %}<a href="{% url 'comptes:connexion' %}">Se connecter</a>{% endif %}
+</p>
+{% endblock %}
