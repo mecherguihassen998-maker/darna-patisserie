@@ -5,8 +5,6 @@ from __future__ import annotations
 import datetime as dt
 
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
-from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -16,6 +14,7 @@ from apps.catalogue.stock import StockInsuffisant
 from apps.commandes import services as commandes
 from apps.commandes.etats import ModePaiement, Statut, TransitionRefusee
 from apps.commandes.models import Commande
+from apps.comptes.roles import client_requis, equipe_requise
 from apps.facturation.models import Avoir, Facture
 from apps.livraison import services as livraison
 from apps.livraison.models import ResultatAppel, ResultatLivraison
@@ -28,7 +27,7 @@ def _agent(request) -> str:
     return request.user.get_full_name() or request.user.email
 
 
-@staff_member_required
+@equipe_requise
 def tableau(request):
     for commande in Commande.objects.filter(statut=Statut.VALIDEE, expire_le__lte=timezone.now()):
         commandes.expirer_si_echue(commande)  # vérification paresseuse
@@ -54,7 +53,7 @@ def tableau(request):
 ACTIONS = {"appel", "preparer", "expedier", "tentative", "adresse", "modifier", "annuler"}
 
 
-@staff_member_required
+@equipe_requise
 def commande(request, reference):
     objet = get_object_or_404(Commande.objects.select_related("gouvernorat__zone", "client"), reference=reference)
     objet = commandes.expirer_si_echue(objet)
@@ -139,25 +138,25 @@ def _document(request, gabarit: str, commande: Commande, **extra):
     return render(request, f"atelier/documents/{gabarit}.html", {"commande": commande, "lignes": commande.lignes.all(), **extra})
 
 
-@staff_member_required
+@equipe_requise
 def bon_preparation(request, reference):
     objet = get_object_or_404(Commande, reference=reference, statut__in=[Statut.EN_PREPARATION, Statut.PAYEE, Statut.A_CONFIRMER])
     return _document(request, "bon_preparation", objet)
 
 
-@staff_member_required
+@equipe_requise
 def bon_livraison(request, reference):
     objet = get_object_or_404(Commande, reference=reference, statut__in=[Statut.EN_PREPARATION, Statut.EXPEDIEE, Statut.LIVREE, Statut.RETOURNEE])
     return _document(request, "bon_livraison", objet, a_encaisser=livraison.montant_a_encaisser(objet))
 
 
-@staff_member_required
+@equipe_requise
 def facture(request, numero):
     piece = get_object_or_404(Facture.objects.select_related("commande"), numero=numero)
     return render(request, "atelier/documents/facture.html", {"facture": piece, "commande": piece.commande, "ventilation": _ventilation(piece.ventilation)})
 
 
-@login_required
+@client_requis
 def facture_client(request, reference):
     """Le client voit et imprime SA facture (jamais celle d'un autre)."""
     piece = get_object_or_404(Facture.objects.select_related("commande"), commande__reference=reference, commande__client=request.user)
@@ -165,14 +164,14 @@ def facture_client(request, reference):
                                                               "ventilation": _ventilation(piece.ventilation)})
 
 
-@staff_member_required
+@equipe_requise
 def avoir(request, numero):
     piece = get_object_or_404(Avoir.objects.select_related("facture__commande"), numero=numero)
     return render(request, "atelier/documents/avoir.html", {"avoir": piece, "facture": piece.facture, "commande": piece.facture.commande,
                                                              "ventilation": _ventilation(piece.ventilation)})
 
 
-@staff_member_required
+@equipe_requise
 def caisse(request):
     try:
         jour = dt.date.fromisoformat(request.GET.get("jour", "")) if request.GET.get("jour") else timezone.localdate()
@@ -193,6 +192,6 @@ def caisse(request):
     })
 
 
-@staff_member_required
+@equipe_requise
 def journal_paiement(request):
     return render(request, "atelier/journal_paiement.html", {"entrees": JournalPaiement.objects.all()[:100]})

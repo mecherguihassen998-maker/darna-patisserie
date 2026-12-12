@@ -7,6 +7,8 @@ from . import views
 
 admin.site.site_header = "Darna Pâtisserie · back-office"
 admin.site.site_title = "Darna back-office"
+# /gestion/ (accès direct aux tables) : administrateur seulement. L'équipe travaille dans /atelier/.
+admin.site.has_permission = lambda request: request.user.is_active and request.user.is_superuser
 
 urlpatterns = [
     path("", pages.accueil, name="accueil"),

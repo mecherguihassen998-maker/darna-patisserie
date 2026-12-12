@@ -19,7 +19,7 @@ class AccesTests(TestCase):
             with self.subTest(url=url):
                 reponse = self.client.get(url)
                 self.assertEqual(reponse.status_code, 302)
-                self.assertIn("login", reponse["Location"])
+                self.assertRegex(reponse["Location"], r"login|connexion")
 
     def test_pages_client_refusees_sans_connexion(self):
         produit = fabriquer_produit()

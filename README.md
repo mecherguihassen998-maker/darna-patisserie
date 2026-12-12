@@ -81,7 +81,19 @@ Détails : [`docs/VISION.md`](docs/VISION.md), [`docs/POSITIONING.md`](docs/POSI
 - Un livreur n'a accès ni à l'atelier ni aux colis d'un autre (404). Après connexion, il arrive directement sur sa tournée.
 - Comptes de démonstration : `python manage.py creer_livreurs_demo` crée Karim et Sami, avec le mot de passe lu dans la variable `LIVREURS_MOT_DE_PASSE` (jamais dans le code).
 
-### Administration Django (`/gestion/`)
+### Un compte, un rôle
+Chaque compte a **un seul rôle**, déduit de ses droits, et ne voit que son espace. Après connexion, chacun arrive chez lui ; le menu ne montre que ses liens.
+
+| Rôle | Comment on l'obtient | Son espace | Ce qu'il ne peut pas faire |
+| --- | --- | --- | --- |
+| **Client** | S'inscrire sur `/compte/inscription/` | Boutique, panier, commande, paiement, ses commandes et ses factures | Entrer dans l'atelier, la tournée ou `/gestion/` (403) ; voir la commande d'un autre (404) |
+| **Équipe de l'atelier** | Case « statut équipe » cochée par l'administrateur | `/atelier/` | Commander, payer, remplir un panier ; ouvrir `/gestion/` ; la tournée d'un livreur |
+| **Administrateur** | `createsuperuser` | `/atelier/` et `/gestion/` | Commander, payer ; la tournée d'un livreur |
+| **Livreur** | Groupe « Livreurs » (jamais du personnel) | `/livreur/`, seulement ses colis | L'atelier, `/gestion/`, commander, payer, les colis d'un autre livreur (404) |
+
+Un compte de travail (équipe, administrateur, livreur) ne passe jamais de commande : le panier est masqué et le serveur refuse l'ajout. L'administration refuse d'enregistrer un livreur qui serait aussi du personnel. Les gardes sont dans `apps/comptes/roles.py`, testées compte par compte dans `apps/comptes/tests_roles.py`.
+
+### Administration Django (`/gestion/`, administrateur seulement)
 - Gestion du catalogue, **import CSV** avec simulation préalable, clients, zones et gouvernorats, consultation (sans modification possible) des factures et du journal des paiements.
 
 ---
@@ -315,6 +327,7 @@ Exemple réel : facture `F-2026-000003` — HT 222,050 + TVA 16,450 + timbre 1,0
 | **Aucune donnée de carte** stockée ni journalisée côté boutique (test dédié) | `apps/paiement/tests.py` |
 | **Aucun CSV client** dans git | `.gitignore` (`data/clients/`) |
 | **Back-offices** réservés au personnel ; un client ne peut ni voir, ni payer, ni annuler la commande d'un autre (404) | `apps/noyau/tests_securite.py` |
+| **Un compte, un rôle** : client, équipe, administrateur, livreur ; chacun refusé (403) hors de son espace, les comptes de travail ne commandent pas | `apps/comptes/tests_roles.py` |
 | **Mot de passe oublié** : même réponse que l'adresse existe ou non | `apps/comptes/views.py` |
 | **Déconnexion** en POST avec jeton CSRF | `templates/comptes/tableau_de_bord.html` |
 

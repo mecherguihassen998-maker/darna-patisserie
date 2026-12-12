@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -15,6 +14,7 @@ from apps.commandes import panier as paniers
 from apps.commandes import services as commandes
 from apps.commandes.etats import ModePaiement, Statut, TransitionRefusee
 from apps.commandes.models import Commande
+from apps.comptes.roles import client_requis
 from apps.comptes.limitation import Limiteur, adresse_ip
 
 from . import client, services
@@ -32,7 +32,7 @@ def _commande_carte(request, reference) -> Commande:
     return commandes.expirer_si_echue(commande)
 
 
-@login_required
+@client_requis
 @require_POST
 def payer(request, reference):
     """K2-K3 : ouvrir la session chez la banque et y envoyer le client. Deux clics = la même session."""
@@ -52,7 +52,7 @@ def payer(request, reference):
     return redirect(tentative.url_paiement)
 
 
-@login_required
+@client_requis
 def retour(request, reference):
     """K8 : la page où la banque renvoie le navigateur. Elle n'écrit RIEN : elle lit l'état et attend la notification."""
     commande = _commande_carte(request, reference)
@@ -83,7 +83,7 @@ def _cod_possible(commande: Commande) -> bool:
                 and commande.total_ttc <= commandes.regles()["COD_MONTANT_MAX_MILLIMES"])
 
 
-@login_required
+@client_requis
 @require_POST
 def annuler(request, reference):
     commande = _commande_carte(request, reference)
@@ -96,7 +96,7 @@ def annuler(request, reference):
     return redirect("commandes:confirmation", reference=reference)
 
 
-@login_required
+@client_requis
 @require_POST
 def passer_en_livraison(request, reference):
     """Carte refusée ou banque en panne : on annule la commande carte (stock libéré) et on remet

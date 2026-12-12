@@ -11,6 +11,7 @@ from apps.commandes.etats import Statut
 
 from .forms import ConnexionForm, InscriptionForm, MotDePasseOublieForm
 from .limitation import MOT_DE_PASSE_OUBLIE_PAR_IP, adresse_ip
+from .roles import espace_du_role
 
 TABLEAU_DE_BORD = "comptes:tableau_de_bord"
 
@@ -45,10 +46,8 @@ class ConnexionView(auth.LoginView):
     redirect_authenticated_user = True
 
     def get_default_redirect_url(self):
-        """Sans page demandée, un livreur arrive directement sur sa tournée."""
-        if self.request.user.est_livreur:
-            return reverse_lazy("livraison:tournee")
-        return super().get_default_redirect_url()
+        """Sans page demandée, chacun arrive dans son espace : client → son compte, équipe → l'atelier, livreur → sa tournée."""
+        return espace_du_role(self.request.user)
 
 
 class DeconnexionView(auth.LogoutView):
@@ -102,5 +101,7 @@ def tableau_de_bord(request):
     from apps.commandes.services import expirer_si_echue
     for echue in request.user.commandes.filter(statut=Statut.VALIDEE, expire_le__lte=timezone.now()):
         expirer_si_echue(echue)  # vérification paresseuse à la lecture
+    if not request.user.est_client:  # compte de travail : pas de commandes, un lien vers son espace
+        return render(request, "comptes/tableau_de_bord.html", {"espace": espace_du_role(request.user)})
     commandes = request.user.commandes.exclude(statut=Statut.PANIER).order_by("-valide_le")
     return render(request, "comptes/tableau_de_bord.html", {"commandes": commandes})

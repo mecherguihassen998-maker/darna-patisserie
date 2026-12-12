@@ -283,3 +283,16 @@
 **Comptes de démonstration :** `python manage.py creer_livreurs_demo` (Karim, Sami), mot de passe pris dans `LIVREURS_MOT_DE_PASSE` ; sans cette variable, rien n'est créé. Appelé par `deploiement/build.sh`.
 
 **Tests :** 13 nouveaux, 181 au total, OK. Vérifié en local au format téléphone (375 px) : tournée, fiche colis, « Livré » → « Livrée ».
+
+## Un compte, un rôle · 12/12/2026
+
+**Produit :** quatre rôles exclusifs, déduits des droits du compte (`Utilisateur.role`) : client, équipe de l'atelier (`is_staff`), administrateur (`is_superuser`), livreur (groupe « Livreurs », jamais du personnel). Gardes communes dans `apps/comptes/roles.py` : `client_requis`, `equipe_requise`, `livreur_requis`.
+
+**Ce qui change :**
+- l'atelier refuse (403) un client ou un livreur connecté, au lieu de l'envoyer sur la connexion de l'administration ;
+- `/gestion/` est réservé à l'administrateur ; l'équipe travaille dans `/atelier/` ;
+- commande, paiement, confirmation et facture client : comptes clients seulement ; un compte de travail ne remplit pas de panier (le panier est masqué) ;
+- après connexion, chacun arrive dans son espace ; le menu et « Mon compte » s'adaptent au rôle ; la page 403 renvoie vers l'espace du compte ;
+- l'administration refuse un livreur coché « statut équipe » ; un membre du personnel n'est jamais proposé comme livreur.
+
+**Tests :** 9 nouveaux (matrice des accès compte par compte), 195 au total, OK.

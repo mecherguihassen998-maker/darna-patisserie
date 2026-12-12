@@ -8,6 +8,22 @@ from .telephone import afficher_telephone
 GROUPE_LIVREURS = "Livreurs"
 
 
+class Role:
+    """Un compte a un seul rôle ; chacun a son espace et n'entre pas dans celui des autres.
+
+    - client : la boutique, son panier, ses commandes, ses paiements, ses factures ;
+    - equipe : l'atelier (/atelier/) ; ne commande pas ;
+    - admin : l'atelier et le back-office technique (/gestion/) ; ne commande pas ;
+    - livreur : sa tournée (/livreur/), seulement les colis qu'on lui a confiés ; ne commande pas.
+    """
+
+    CLIENT = "client"
+    EQUIPE = "equipe"
+    ADMIN = "admin"
+    LIVREUR = "livreur"
+    LIBELLES = {CLIENT: "Client", EQUIPE: "Équipe de l'atelier", ADMIN: "Administrateur", LIVREUR: "Livreur"}
+
+
 def normaliser_email(email: str) -> str:
     """Une adresse = un compte, quelle que soit la casse : 'Ines@Gmail.com' et 'ines@gmail.com' sont la même personne."""
     return (email or "").strip().lower()
@@ -63,13 +79,34 @@ class Utilisateur(AbstractUser):
         super().save(*args, **kwargs)
 
     @property
-    def est_livreur(self) -> bool:
-        """Membre du groupe « Livreurs » : il ne voit que sa tournée (/livreur/), jamais l'atelier."""
-        if not self.is_authenticated:
-            return False
+    def role(self) -> str:
+        """Le rôle découle des droits : administrateur > équipe > livreur > client (jamais deux à la fois)."""
+        if self.is_superuser:
+            return Role.ADMIN
+        if self.is_staff:
+            return Role.EQUIPE
         if not hasattr(self, "_est_livreur"):
-            self._est_livreur = self.groups.filter(name=GROUPE_LIVREURS).exists()
-        return self._est_livreur
+            self._est_livreur = self.pk is not None and self.groups.filter(name=GROUPE_LIVREURS).exists()
+        return Role.LIVREUR if self._est_livreur else Role.CLIENT
+
+    @property
+    def role_libelle(self) -> str:
+        return Role.LIBELLES[self.role]
+
+    @property
+    def est_livreur(self) -> bool:
+        """Membre du groupe « Livreurs » sans être du personnel : il ne voit que sa tournée (/livreur/)."""
+        return self.is_authenticated and self.role == Role.LIVREUR
+
+    @property
+    def est_equipe(self) -> bool:
+        """Personnel de l'atelier (l'administrateur en fait partie)."""
+        return self.is_authenticated and self.role in (Role.EQUIPE, Role.ADMIN)
+
+    @property
+    def est_client(self) -> bool:
+        """Seul un compte client passe commande, paie et voit ses factures."""
+        return self.is_authenticated and self.role == Role.CLIENT
 
     @property
     def telephone_lisible(self) -> str:

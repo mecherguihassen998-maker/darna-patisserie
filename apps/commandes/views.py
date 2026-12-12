@@ -8,7 +8,6 @@ est annulée, le panier rendu, et le paiement à la livraison proposé.
 from __future__ import annotations
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.db.models import Max, Min
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -20,6 +19,7 @@ from django.views.decorators.http import require_POST
 from apps.catalogue.models import Produit
 from apps.catalogue.templatetags.darna import accord, tnd
 from apps.catalogue.stock import StockInsuffisant
+from apps.comptes.roles import MESSAGE_COMPTE_DE_TRAVAIL, client_requis, compte_de_travail
 from apps.livraison.models import Gouvernorat, ZoneLivraison
 from apps.paiement import client as banque
 from apps.paiement import services as paiement
@@ -77,6 +77,12 @@ def tiroir(request):
 @require_POST
 def ajouter_au_panier(request, sku):
     produit = get_object_or_404(Produit.objects.en_vente(), sku=sku)
+    if compte_de_travail(request.user):  # l'équipe, l'administrateur et les livreurs ne commandent pas
+        refus = MESSAGE_COMPTE_DE_TRAVAIL.format(role=request.user.role_libelle.lower())
+        if _veut_json(request):
+            return JsonResponse({"ok": False, "message": refus}, status=403)
+        messages.error(request, refus)
+        return redirect("catalogue:fiche", sku=sku)
     panier = paniers.panier_courant(request, creer=True)
     try:
         ligne = paniers.ajouter(panier, produit, _entier(request.POST.get("quantite")))
@@ -121,7 +127,7 @@ def _frais_par_gouvernorat() -> dict[int, dict]:
             for g in Gouvernorat.objects.select_related("zone")}
 
 
-@login_required
+@client_requis
 def passer_commande(request):
     panier = paniers.panier_courant(request)
     resume = paniers.resumer(panier)
@@ -178,7 +184,7 @@ def passer_commande(request):
     })
 
 
-@login_required
+@client_requis
 def confirmation(request, reference):
     commande = get_object_or_404(
         Commande.objects.select_related("gouvernorat").prefetch_related("lignes"),

@@ -172,7 +172,7 @@ class AtelierTests(BaseCOD):
 
     def test_reserve_a_l_equipe(self):
         self.client.force_login(fabriquer_client())
-        self.assertEqual(self.client.get(reverse("atelier:tableau")).status_code, 302)
+        self.assertEqual(self.client.get(reverse("atelier:tableau")).status_code, 403)
 
     def test_parcours_complet_depuis_l_atelier(self):
         commande = self.commande()
@@ -311,7 +311,7 @@ class TourneeLivreurTests(BaseCOD):
         self.client.force_login(fabriquer_client())
         self.assertEqual(self.client.get(reverse("livraison:tournee")).status_code, 403)
         self.client.force_login(self.karim)
-        self.assertEqual(self.client.get(reverse("atelier:tableau")).status_code, 302)  # pas d'atelier pour un livreur
+        self.assertEqual(self.client.get(reverse("atelier:tableau")).status_code, 403)  # pas d'atelier pour un livreur
 
     def test_le_livreur_arrive_sur_sa_tournee_apres_connexion(self):
         page = self.client.post(reverse("comptes:connexion"), {"username": "livreur.karim@darna.example", "password": "Livreur-2026!"})

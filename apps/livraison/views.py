@@ -2,32 +2,19 @@
 
 from __future__ import annotations
 
-from functools import wraps
-
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from apps.commandes.etats import Statut, TransitionRefusee
 from apps.commandes.models import Commande
+from apps.comptes.roles import livreur_requis
 from apps.noyau.argent import Montant
 
 from . import services
 from .forms import PassageForm
 from .models import ResultatLivraison, TentativeLivraison
-
-
-def livreur_requis(vue):
-    @login_required
-    @wraps(vue)
-    def enveloppe(request, *args, **kwargs):
-        if not request.user.est_livreur:
-            raise PermissionDenied
-        return vue(request, *args, **kwargs)
-    return enveloppe
 
 
 def _nom(user) -> str:

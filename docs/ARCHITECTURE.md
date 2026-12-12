@@ -145,7 +145,7 @@ Trois nouveaux contextes :
 |---|---|---|
 | `apps/passerelle` | La **banque simulée** : API marchand (`/passerelle/api/paiements/`, clé `Bearer`, en-tête `Idempotency-Key`), page de paiement hébergée (`/passerelle/payer/<id>/`), notifications signées. Son admin permet de rejouer une notification et de **simuler une panne** (API en 503). | Garder un numéro de carte : seulement les 4 derniers chiffres. |
 | `apps/paiement` | Côté boutique : la **couche anti-corruption** `client.py` (seul endroit qui parle HTTP à la banque), le **disjoncteur**, les tentatives, le webhook `/paiement/notification/`, le **journal des paiements**, le rapprochement. | Passer une commande « Payée » sur la page de retour du navigateur. |
-| `apps/atelier` | Back-office de l'équipe (`/atelier/`, réservé au personnel) : appels, préparation, livraison, documents imprimables, caisse du jour, journal. | Modifier une facture. |
+| `apps/atelier` | Back-office de l'équipe (`/atelier/`, réservé à l'équipe et à l'administrateur) : appels, préparation, livraison, documents imprimables, caisse du jour, journal. | Modifier une facture. |
 
 Le COD (appels, passages du livreur, remises de caisse) vit dans `apps/livraison` (modèles + `services.py`).
 

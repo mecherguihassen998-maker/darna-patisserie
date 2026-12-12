@@ -31,6 +31,9 @@
           <li><a href="{% url 'pages:livraison' %}"{% if request.resolver_match.url_name == 'livraison' %} aria-current="page"{% endif %}>Livraison</a></li>
           {% if user.est_livreur %}
             <li><a href="{% url 'livraison:tournee' %}"{% if request.resolver_match.app_name == 'livraison' %} aria-current="page"{% endif %}>Ma tournée</a></li>
+          {% elif user.est_equipe %}
+            <li><a href="{% url 'atelier:tableau' %}"{% if request.resolver_match.app_name == 'atelier' %} aria-current="page"{% endif %}>Atelier</a></li>
+            {% if user.is_superuser %}<li><a href="{% url 'admin:index' %}">Gestion</a></li>{% endif %}
           {% endif %}
           {% if user.is_authenticated %}
             <li><a href="{% url 'comptes:tableau_de_bord' %}"{% if request.resolver_match.app_name == 'comptes' %} aria-current="page"{% endif %}>Mon compte</a></li>
@@ -39,7 +42,7 @@
           {% endif %}
         </ul>
       </details>
-      <a class="entete__panier" href="{% url 'commandes:panier' %}" data-ouvre-tiroir aria-haspopup="dialog">Panier<span class="entete__compte">&nbsp;·&nbsp;<span class="compteur" data-compteur>{{ panier_nombre }}</span></span><span class="visuellement-cache" data-compteur-libelle> {% if panier_nombre < 2 %}article{% else %}articles{% endif %}</span></a>
+      {% if not user.is_authenticated or user.est_client %}<a class="entete__panier" href="{% url 'commandes:panier' %}" data-ouvre-tiroir aria-haspopup="dialog">Panier<span class="entete__compte">&nbsp;·&nbsp;<span class="compteur" data-compteur>{{ panier_nombre }}</span></span><span class="visuellement-cache" data-compteur-libelle> {% if panier_nombre < 2 %}article{% else %}articles{% endif %}</span></a>{% endif %}
     </nav>
   </header>
 

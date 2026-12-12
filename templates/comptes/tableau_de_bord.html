@@ -7,11 +7,19 @@
   <dl class="coordonnees">
     <dt>E-mail</dt><dd>{{ user.email }}</dd>
     <dt>Téléphone</dt><dd>{{ user.telephone_lisible|default:"—" }}</dd>
+    <dt>Rôle</dt><dd>{{ user.role_libelle }}</dd>
   </dl>
   <p><a href="{% url 'comptes:mdp_changer' %}">Modifier mon mot de passe</a></p>
   {# La déconnexion se fait en POST (avec jeton CSRF) : un simple lien pourrait être déclenché par un autre site. #}
   <form method="post" action="{% url 'comptes:deconnexion' %}">{% csrf_token %}<button class="lien-bouton" type="submit">Se déconnecter</button></form>
 </section>
+{% if espace %}
+<section class="bloc">
+  <h2 class="titre-bloc">Mon espace de travail</h2>
+  <p>Ce compte sert au travail : il ne passe pas de commande.</p>
+  <p><a class="bouton" href="{{ espace }}">{% if user.est_livreur %}Ouvrir ma tournée{% else %}Ouvrir l'atelier{% endif %}</a></p>
+</section>
+{% else %}
 <section class="bloc">
   <h2 class="titre-bloc">Mes commandes</h2>
   {% if commandes %}
@@ -27,4 +35,5 @@
     <p>Aucune commande pour l'instant. <a href="{% url 'catalogue:liste' %}">Voir les coffrets</a></p>
   {% endif %}
 </section>
+{% endif %}
 {% endblock %}

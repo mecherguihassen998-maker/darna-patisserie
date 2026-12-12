@@ -29,7 +29,8 @@ def comptes_livreurs():
     from django.contrib.auth import get_user_model
 
     from apps.comptes.models import GROUPE_LIVREURS
-    return get_user_model().objects.filter(groups__name=GROUPE_LIVREURS, is_active=True).order_by("first_name", "email")
+    return (get_user_model().objects.filter(groups__name=GROUPE_LIVREURS, is_active=True, is_staff=False, is_superuser=False)
+            .order_by("first_name", "email"))
 
 
 class ExpeditionForm(forms.Form):
