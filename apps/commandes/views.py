@@ -7,6 +7,8 @@ est annulée, le panier rendu, et le paiement à la livraison proposé.
 
 from __future__ import annotations
 
+from functools import wraps
+
 from django.contrib import messages
 from django.db.models import Max, Min
 from django.http import JsonResponse
@@ -19,7 +21,7 @@ from django.views.decorators.http import require_POST
 from apps.catalogue.models import Produit
 from apps.catalogue.templatetags.darna import accord, tnd
 from apps.catalogue.stock import StockInsuffisant
-from apps.comptes.roles import MESSAGE_COMPTE_DE_TRAVAIL, client_requis, compte_de_travail
+from apps.comptes.roles import MESSAGE_COMPTE_DE_TRAVAIL, client_requis, compte_de_travail, espace_du_role
 from apps.livraison.models import Gouvernorat, ZoneLivraison
 from apps.paiement import client as banque
 from apps.paiement import services as paiement
@@ -63,11 +65,32 @@ def _etat_panier(request, resume, *, ajout_id=None) -> dict:
     }
 
 
+def _refus_compte_de_travail(request, retour):
+    """L'équipe, l'administrateur et les livreurs ne remplissent pas de panier : refus clair, renvoi vers leur espace."""
+    refus = MESSAGE_COMPTE_DE_TRAVAIL.format(role=request.user.role_libelle.lower())
+    if _veut_json(request):
+        return JsonResponse({"ok": False, "message": refus}, status=403)
+    messages.error(request, refus)
+    return redirect(retour)
+
+
+def panier_client(vue):
+    """Le panier n'existe que pour les visiteurs et les clients."""
+    @wraps(vue)
+    def enveloppe(request, *args, **kwargs):
+        if compte_de_travail(request.user):
+            return _refus_compte_de_travail(request, espace_du_role(request.user))
+        return vue(request, *args, **kwargs)
+    return enveloppe
+
+
+@panier_client
 def voir_panier(request):
     resume = paniers.resumer(paniers.panier_courant(request))
     return render(request, "commandes/panier.html", _contexte_panier(resume))
 
 
+@panier_client
 def tiroir(request):
     """Le contenu du tiroir panier (fragment HTML), ouvert depuis l'en-tête."""
     resume = paniers.resumer(paniers.panier_courant(request))
@@ -78,11 +101,7 @@ def tiroir(request):
 def ajouter_au_panier(request, sku):
     produit = get_object_or_404(Produit.objects.en_vente(), sku=sku)
     if compte_de_travail(request.user):  # l'équipe, l'administrateur et les livreurs ne commandent pas
-        refus = MESSAGE_COMPTE_DE_TRAVAIL.format(role=request.user.role_libelle.lower())
-        if _veut_json(request):
-            return JsonResponse({"ok": False, "message": refus}, status=403)
-        messages.error(request, refus)
-        return redirect("catalogue:fiche", sku=sku)
+        return _refus_compte_de_travail(request, reverse("catalogue:fiche", args=[sku]))
     panier = paniers.panier_courant(request, creer=True)
     try:
         ligne = paniers.ajouter(panier, produit, _entier(request.POST.get("quantite")))
@@ -100,6 +119,7 @@ def ajouter_au_panier(request, sku):
 
 
 @require_POST
+@panier_client
 def modifier_ligne(request, ligne_id):
     panier = paniers.panier_courant(request)
     if panier:

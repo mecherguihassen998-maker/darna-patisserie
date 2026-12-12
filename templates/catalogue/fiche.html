@@ -23,7 +23,9 @@
       {% elif produit.stock_faible %}Plus que {{ produit.stock }} en stock.
       {% else %}En stock, expédié sous 48 h.{% endif %}
     </p>
-    {% if not produit.en_rupture and not jeu %}
+    {% if user.is_authenticated and not user.est_client %}
+      <p class="fiche__stock">Compte de travail ({{ user.role_libelle|lower }}) : la commande se passe avec un compte client.</p>
+    {% elif not produit.en_rupture and not jeu %}
       <form class="fiche__achat" method="post" data-ajout action="{% url 'commandes:ajouter' produit.sku %}">
         {% csrf_token %}
         <div class="champ">

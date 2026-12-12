@@ -91,6 +91,23 @@ class RolesTests(TestCase):
         self.client.force_login(self.cliente)
         self.assertEqual(self.client.post(url, {"quantite": 1}, HTTP_ACCEPT="application/json").status_code, 200)
 
+    def test_les_comptes_de_travail_n_ouvrent_pas_le_panier(self):
+        espaces = {self.equipe: "atelier:tableau", self.admin: "atelier:tableau", self.livreur: "livraison:tournee"}
+        for compte, espace in espaces.items():
+            with self.subTest(compte=compte.email):
+                self.client.force_login(compte)
+                for url in (reverse("commandes:panier"), reverse("commandes:tiroir")):
+                    self.assertRedirects(self.client.get(url), reverse(espace), fetch_redirect_response=False)
+                modif = self.client.post(reverse("commandes:modifier_ligne", args=[1]), {"quantite": 2},
+                                         HTTP_ACCEPT="application/json")
+                self.assertEqual(modif.status_code, 403)
+                fiche = self.client.get(reverse("catalogue:fiche", args=[self.produit.sku]))
+                self.assertNotContains(fiche, "Ajouter au panier")
+                self.assertContains(fiche, "Compte de travail")
+        self.client.force_login(self.cliente)
+        self.assertEqual(self.client.get(reverse("commandes:panier")).status_code, 200)
+        self.assertContains(self.client.get(reverse("catalogue:fiche", args=[self.produit.sku])), "Ajouter au panier")
+
     def test_chacun_arrive_dans_son_espace_apres_connexion(self):
         for compte, page in [(self.cliente, "comptes:tableau_de_bord"), (self.equipe, "atelier:tableau"),
                              (self.admin, "atelier:tableau"), (self.livreur, "livraison:tournee")]:
